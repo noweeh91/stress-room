@@ -1040,7 +1040,7 @@ body.finisher-ready .ticker {
   position: fixed;
   z-index: 40;
   left: 50%;
-  bottom: calc(var(--safe-b) + 296px);
+  bottom: calc(var(--safe-b) + 352px);
   transform: translate(-50%, 10px);
   padding: 10px 16px;
   border-radius: 12px;

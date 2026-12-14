@@ -4,7 +4,9 @@
 '산사(sansatemple.net)'처럼 링크만 누르면 바로 방에 들어와서, 같은 방에 있는 사람들과
 실시간으로 같이 때리고 부순다.
 
-- 라이브: Render 배포 주소 (배포 후 기재)
+- 라이브: https://stress-room.onrender.com
+- Render: 서비스 `stress-room` (`srv-dcfsh00m7kps73ffl5ng`), 무료 플랜, Oregon, Public Git 저장소로 연결
+- 저장소: https://github.com/noweeh91/stress-room (public)
 - 스택: Node.js + Express + ws (WebSocket) · 프론트는 정적 파일, 빌드 단계 없음
 
 ## 로컬 실행
