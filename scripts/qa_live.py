@@ -2,6 +2,13 @@ import json, os
 from playwright.sync_api import sync_playwright
 
 OUT = '/workspace/downloads/stress-room-qa'
+FONT_BYTES = open('/workspace/prototypes/stress-room/public/fonts/NotoSansCJKkr-Regular.ttf', 'rb').read()
+
+
+def kr_font(pg):
+    # QA-only: the container has no Korean UI font, so serve one and alias it to "Pretendard"
+    pg.route('**/fonts/**', lambda route: route.fulfill(status=200, body=FONT_BYTES, content_type='font/ttf'))
+    pg.add_style_tag(content="@font-face{font-family:'Pretendard';src:url('/fonts/kr.ttf');font-weight:100 900;} body{font-family:'Pretendard',sans-serif;}")
 os.makedirs(OUT, exist_ok=True)
 BASE = 'https://stress-room.onrender.com'
 W, H = 390, 844
@@ -17,6 +24,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append('PAGEERROR ' + str(e)))
     page.on('console', lambda m: errors.append('CONSOLE ' + m.text) if m.type == 'error' and 'vibrate' not in m.text else None)
     page.set_default_timeout(90000)
+    kr_font(page)
     page.goto(BASE + '/?room=live-qa', wait_until='networkidle', timeout=90000)
     page.wait_for_timeout(800)
     page.screenshot(path=f'{OUT}/01-gate-mobile.png')
@@ -95,6 +103,7 @@ with sync_playwright() as p:
     ctx2 = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=2, is_mobile=True, has_touch=True)
     p2 = ctx2.new_page()
     p2.set_default_timeout(90000)
+    kr_font(p2)
     p2.goto(BASE + '/?room=live-qa', wait_until='networkidle', timeout=90000)
     p2.click('#enterBtn')
     p2.wait_for_timeout(1500)
@@ -109,6 +118,7 @@ with sync_playwright() as p:
     ctx3 = b.new_context(viewport={'width': 1280, 'height': 800})
     p3 = ctx3.new_page()
     p3.set_default_timeout(90000)
+    kr_font(p3)
     p3.goto(BASE + '/?room=live-qa', wait_until='networkidle', timeout=90000)
     p3.click('#enterBtn')
     p3.wait_for_timeout(900)
