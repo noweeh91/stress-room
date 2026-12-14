@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0b0e" />
+<meta name="description" content="링크 하나로 들어와서 다 같이 부수는 온라인 스트레스방. 로그인 없이 바로." />
+<title>스트레스방 — 지금 다 같이 부수는 중</title>
+<meta property="og:title" content="스트레스방 💥" />
+<meta property="og:description" content="오늘 화나는 것, 여기서 다 부숴버려. 링크 누르면 바로 입장." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<canvas id="stage" aria-label="스트레스방 무대"></canvas>
+
+<div class="fx-vignette" aria-hidden="true"></div>
+<div id="feverRing" class="fever-ring" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="live-pill" id="livePill">
+    <span class="live-dot" aria-hidden="true"></span>
+    <span id="liveText">지금 1명이 같이 부수는 중</span>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 켜기" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z"/><path class="wave" d="M15.6 8.6a4.6 4.6 0 0 1 0 6.8M18.3 6.2a8 8 0 0 1 0 11.6"/></svg>
+    </button>
+    <button class="icon-btn" id="vibeBtn" type="button" aria-label="진동 켜기" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2.4"/><path d="M4.6 8v8M19.4 8v8"/></svg>
+    </button>
+    <button class="name-chip" id="nameBtn" type="button">
+      <span id="nameText">손님</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="total-chip">오늘 부순 것 <b id="totalNum">0</b>개</div>
+
+<div class="combo-layer" aria-live="polite">
+  <div class="combo" id="combo">
+    <div class="combo-num"><span id="comboNum">1</span><i>COMBO</i></div>
+    <div class="combo-bar"><i id="comboBar"></i></div>
+  </div>
+</div>
+
+<div class="fever-banner" id="feverBanner">FEVER MODE!!</div>
+
+<button class="finisher" id="finisherBtn" type="button">
+  <span class="finisher-glow" aria-hidden="true"></span>
+  <span class="finisher-label">분노 폭발</span>
+  <span class="finisher-sub">화면에 있는 거 다 날려버리기</span>
+</button>
+
+<div class="ticker" id="ticker"><span id="tickerText"></span></div>
+
+<footer class="bottom">
+  <div class="gauge-row">
+    <div class="gauge-label">분노</div>
+    <div class="gauge" id="gauge"><i id="gaugeFill"></i></div>
+    <div class="gauge-pct" id="gaugePct">0%</div>
+  </div>
+
+  <div class="weapons" id="weapons" role="group" aria-label="무기 선택">
+    <button class="weapon" data-weapon="bat" type="button" aria-pressed="true">
+      <span class="w-art" aria-hidden="true">🏏</span>
+      <span class="w-name">야구방망이</span>
+    </button>
+    <button class="weapon" data-weapon="hammer" type="button" aria-pressed="false">
+      <span class="w-art" aria-hidden="true">🔨</span>
+      <span class="w-name">오함마</span>
+    </button>
+    <button class="weapon" data-weapon="glove" type="button" aria-pressed="false">
+      <span class="w-art" aria-hidden="true">🥊</span>
+      <span class="w-name">연타 글러브</span>
+    </button>
+    <button class="weapon" data-weapon="pan" type="button" aria-pressed="false">
+      <span class="w-art" aria-hidden="true">🍳</span>
+      <span class="w-name">프라이팬</span>
+    </button>
+  </div>
+
+  <div class="under-row">
+    <button class="chip-btn rage" id="tagBtn" type="button">
+      <span aria-hidden="true">🔥</span> 화나는 것 붙이기
+    </button>
+    <button class="chip-btn" id="statsBtn" type="button">이번 판 기록</button>
+  </div>
+</footer>
+
+<!-- 입장 -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-eyebrow">ONLINE STRESS ROOM</div>
+    <h1>스트레스방</h1>
+    <p class="gate-sub">로그인 없이, 링크만 누르면 바로.<br />모니터도 접시도 다 부숴버리세요.</p>
+    <label class="gate-label" for="gateName">닉네임</label>
+    <div class="gate-name-row">
+      <input id="gateName" type="text" maxlength="14" autocomplete="off" spellcheck="false" />
+      <button class="dice" id="diceBtn" type="button" aria-label="닉네임 새로 뽑기">⟳</button>
+    </div>
+    <div class="gate-room" id="gateRoom"></div>
+    <button class="gate-enter" id="enterBtn" type="button">
+      <span>부수러 들어가기</span>
+      <small>탭하면 소리·진동 켜짐</small>
+    </button>
+    <div class="gate-foot">친구랑 같이 하려면 아래 링크를 그대로 보내면 돼요</div>
+  </div>
+</div>
+
+<!-- 화나는 것 -->
+<div class="sheet" id="tagSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="tagSheet"></div>
+  <div class="sheet-card">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2>오늘 제일 화나는 것</h2>
+    <p class="sheet-sub">적어서 대상에 붙이면, 그 글자가 적힌 채로 박살납니다.</p>
+    <div class="tag-input-row">
+      <input id="tagInput" type="text" maxlength="24" placeholder="예) 야근, 월요일, 거래처" autocomplete="off" />
+      <button class="sheet-do" id="tagApply" type="button">붙이기</button>
+    </div>
+    <div class="tag-suggest" id="tagSuggest"></div>
+    <button class="sheet-cancel" data-close="tagSheet" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- 닉네임 -->
+<div class="sheet" id="nameSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="nameSheet"></div>
+  <div class="sheet-card">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2>닉네임</h2>
+    <p class="sheet-sub">같은 방에 있는 사람에게 이 이름으로 보여요.</p>
+    <div class="tag-input-row">
+      <input id="nameInput" type="text" maxlength="14" autocomplete="off" />
+      <button class="sheet-do" id="nameApply" type="button">저장</button>
+    </div>
+    <button class="sheet-cancel" data-close="nameSheet" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- 기록 -->
+<div class="sheet" id="statsSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="statsSheet"></div>
+  <div class="sheet-card stats-card">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2>이번 판 기록</h2>
+    <div class="stats-grid">
+      <div><b id="stBroken">0</b><span>부순 것</span></div>
+      <div><b id="stCombo">0</b><span>최고 콤보</span></div>
+      <div><b id="stHits">0</b><span>총 타격</span></div>
+      <div><b id="stTime">0:00</b><span>부순 시간</span></div>
+    </div>
+    <div class="stats-line" id="statsLine"></div>
+    <div class="stats-actions">
+      <button class="sheet-do wide" id="againBtn" type="button">다시 한 판</button>
+      <button class="sheet-soft" id="shareBtn" type="button">공유 링크 복사</button>
+    </div>
+    <button class="sheet-cancel" data-close="statsSheet" type="button">계속 부수기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/js/audio.js"></script>
+<script src="/js/art.js"></script>
+<script src="/js/net.js"></script>
+<script src="/js/game.js"></script>
+</body>
+</html>
