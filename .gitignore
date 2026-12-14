@@ -5,3 +5,4 @@ data/
 scripts/*.png
 
 public/fonts/
+scripts/*.py

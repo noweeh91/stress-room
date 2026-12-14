@@ -318,14 +318,14 @@ window.Scene3D = (function () {
     /* ground */
     const ground = new T.Mesh(
       new T.CircleGeometry(60, 64),
-      mat(0xc4a9e8, { roughness: 0.98 })
+      mat(0xb99ae2, { roughness: 0.98 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const grass = new T.Mesh(new T.CircleGeometry(16, 48), mat(0xd8bff2, { roughness: 1 }));
+    const grass = new T.Mesh(new T.CircleGeometry(16, 48), mat(0xceb2ee, { roughness: 1 }));
     grass.rotation.x = -Math.PI / 2;
     grass.position.y = -0.01;
     grass.receiveShadow = true;
@@ -334,7 +334,7 @@ window.Scene3D = (function () {
     /* ── deck ─────────────────────────────────────────────── */
     const deck = new T.Group();
     scene.add(deck);
-    const plankMats = [0xcb9159, 0xc4884e, 0xd39c66, 0xbd8046].map((c) => mat(c, { roughness: 0.85 }));
+    const plankMats = [0xc08046, 0xb97440, 0xcb8f57, 0xac6a37].map((c) => mat(c, { roughness: 0.85 }));
     for (let i = 0; i < 17; i++) {
       const z = -1.62 + i * 0.31;
       const p = new T.Mesh(roundedBoxGeo(4.7, 0.12, 0.285, 0.035, 2), plankMats[i % plankMats.length]);
@@ -354,7 +354,7 @@ window.Scene3D = (function () {
     });
 
     /* round play mat */
-    const rug = new T.Mesh(new T.CylinderGeometry(0.95, 0.95, 0.02, 48), mat(0x82cbbe, { roughness: 0.95 }));
+    const rug = new T.Mesh(new T.CylinderGeometry(0.95, 0.95, 0.02, 48), mat(0x6fc0b1, { roughness: 0.95 }));
     rug.position.set(0, 0.012, 0);
     rug.receiveShadow = true;
     scene.add(rug);
@@ -442,16 +442,16 @@ window.Scene3D = (function () {
       scene.add(g);
       return g;
     }
-    tree(-5.4, -9.2, 2.1, 0xb98d66, 0xf2a9cf);
-    tree(-9.2, -7.4, 1.6, 0xb98d66, 0x93d59f);
-    tree(6.4, -9.6, 2.0, 0xc09570, 0xf0a6c9);
-    tree(10.2, -7.2, 1.5, 0xc09570, 0xf3b0d2);
-    tree(-2.2, -15.5, 1.7, 0xb4845f, 0x86cf92);
-    tree(3.0, -16.5, 1.9, 0xb4845f, 0xa9d6a6);
+    tree(-5.4, -9.2, 2.1, 0xb98d66, 0xe98fbe);
+    tree(-9.2, -7.4, 1.6, 0xb98d66, 0x7cc98a);
+    tree(6.4, -9.6, 2.0, 0xc09570, 0xe595bd);
+    tree(10.2, -7.2, 1.5, 0xc09570, 0xeb9cc8);
+    tree(-2.2, -15.5, 1.7, 0xb4845f, 0x6fbf7d);
+    tree(3.0, -16.5, 1.9, 0xb4845f, 0x8fcb98);
 
     /* bushes + flowers */
     (function flora() {
-      const bushMat = mat(0xa9dd96, { roughness: 0.95 });
+      const bushMat = mat(0x93cf80, { roughness: 0.95 });
       for (let i = 0; i < 14; i++) {
         const b = new T.Mesh(new T.SphereGeometry(rand(0.22, 0.42), 14, 12), bushMat);
         const x = rand(-5.5, 5.5);
