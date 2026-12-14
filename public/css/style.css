@@ -1599,8 +1599,8 @@ body.s4 .stress-fill {
   position: fixed;
   z-index: 70;
   left: 50%;
-  bottom: calc(var(--safe-b) + 300px);
-  transform: translate(-50%, 10px);
+  top: calc(var(--safe-t) + 120px);
+  transform: translate(-50%, -10px);
   padding: 9px 16px;
   border-radius: 999px;
   border: 2px solid #fff;
@@ -1661,7 +1661,7 @@ body.s4 .stress-fill {
   }
 
   .toast {
-    bottom: 300px;
+    top: 124px;
   }
 }
 

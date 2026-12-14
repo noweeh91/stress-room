@@ -1893,10 +1893,10 @@ window.Art = (function () {
 
     if (s.flash > 0.01) {
       ctx.save();
-      ctx.globalAlpha = s.flash * 0.16;
+      ctx.globalAlpha = s.flash * 0.09;
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(255,235,200,0.85)';
-      ellipse(ctx, 0, -220, 120, 190);
+      ellipse(ctx, 0, -220, 104, 160);
       ctx.fill();
       ctx.restore();
     }

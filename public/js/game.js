@@ -1189,7 +1189,7 @@
     Vibe.buzz(p.power ? 'power' : p.weapon);
 
     // damage number
-    addFloater(`${Math.round(dmg)}`, p.x + rand(-10, 10), p.y - 12, {
+    addFloater(`${Math.round(dmg)}`, p.x + rand(-38, 38), p.y + rand(-30, 2), {
       size: crit ? 40 : p.power ? 34 : 26 + Math.min(10, state.combo * 0.3),
       color: crit ? '#ffe066' : '#ffffff',
       outline: crit ? 'rgba(150,80,0,0.9)' : 'rgba(70,50,80,0.85)',
