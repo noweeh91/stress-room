@@ -608,7 +608,7 @@ body.s4 .combo {
   min-width: 218px;
   z-index: 11;
   left: 50%;
-  bottom: calc(var(--safe-b) + 214px);
+  bottom: calc(var(--safe-b) + 240px);
   transform: translate(-50%, 16px) scale(0.9);
   display: none;
   flex-direction: column;
@@ -690,7 +690,7 @@ body.s4 .combo {
   z-index: 12;
   left: 14px;
   right: 14px;
-  bottom: calc(var(--safe-b) + 198px);
+  bottom: calc(var(--safe-b) + 222px);
   height: 20px;
   display: flex;
   align-items: center;
@@ -1653,11 +1653,11 @@ body.s4 .stress-fill {
   }
 
   .finisher {
-    bottom: 208px;
+    bottom: 252px;
   }
 
   .ticker {
-    bottom: 192px;
+    bottom: 234px;
   }
 
   .toast {
@@ -1676,10 +1676,10 @@ body.s4 .stress-fill {
     padding-top: 14px;
   }
   .finisher {
-    bottom: calc(var(--safe-b) + 196px);
+    bottom: calc(var(--safe-b) + 216px);
   }
   .ticker {
-    bottom: calc(var(--safe-b) + 182px);
+    bottom: calc(var(--safe-b) + 200px);
   }
   .gate-card {
     padding: 16px 16px 12px;

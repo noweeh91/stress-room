@@ -1,149 +1,100 @@
-import json, os
+import json, os, sys
 from playwright.sync_api import sync_playwright
 
 OUT = '/workspace/downloads/stress-room-qa'
-FONT_BYTES = open('/workspace/prototypes/stress-room/public/fonts/NotoSansCJKkr-Regular.ttf', 'rb').read()
-
-
-def kr_route(pg):
-    # QA-only: this container has no Korean UI font, so serve one and alias it to "Pretendard"
-    pg.route('**/fonts/**', lambda route: route.fulfill(status=200, body=FONT_BYTES, content_type='font/ttf'))
-
-
-def kr_font(pg):
-    pg.add_style_tag(content="@font-face{font-family:'PretendardKR';src:url('/fonts/kr.ttf');font-weight:100 900;} body{font-family:'PretendardKR',sans-serif;} .gate-card h1,.gate-enter span,.combo-num span{font-family:'PretendardKR',sans-serif;}")
-    pg.evaluate("() => document.fonts.ready")
+FONT = open('/workspace/prototypes/stress-room/public/fonts/NotoSansCJKkr-Regular.ttf', 'rb').read()
 os.makedirs(OUT, exist_ok=True)
 BASE = 'https://stress-room.onrender.com'
 W, H = 390, 844
 errors = []
 
+def kr(page):
+    page.route('**/fonts/**', lambda r: r.fulfill(status=200, body=FONT, content_type='font/ttf'))
+    page.add_style_tag(content="""
+    @font-face{font-family:'PR';src:url('/fonts/kr.ttf');font-weight:100 900;}
+    body,.hud-num,.combo-num span,.stage-banner b,.finisher-label,.stress-pct b,.sheet-card h2,.stats-grid b,.gate-card h1,.gate-enter span,.stress-pick button span,.stress-label b,.gate-stress-head b{font-family:'PR'!important;}
+    """)
+
 with sync_playwright() as p:
     b = p.chromium.launch()
-
-    # ---------- mobile ----------
     ctx = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=2, is_mobile=True, has_touch=True)
-    ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
     page = ctx.new_page()
+    page.set_default_timeout(120000)
     page.on('pageerror', lambda e: errors.append('PAGEERROR ' + str(e)))
-    page.on('console', lambda m: errors.append('CONSOLE ' + m.text) if m.type == 'error' and 'vibrate' not in m.text else None)
-    page.set_default_timeout(90000)
-    kr_route(page)
-    page.goto(BASE + '/?room=live-qa', wait_until='networkidle', timeout=90000)
-    kr_font(page)
+    page.on('console', lambda m: errors.append('CONSOLE ' + m.text) if m.type == 'error' and 'vibrate' not in m.text.lower() else None)
+    page.goto(BASE + '/?room=live-qa', wait_until='domcontentloaded', timeout=120000)
+    page.wait_for_selector('#enterBtn', timeout=120000)
+    kr(page)
     page.wait_for_timeout(800)
-    page.screenshot(path=f'{OUT}/01-gate-mobile.png')
+    page.screenshot(path=f'{OUT}/live-01-gate.png')
 
     page.click('#enterBtn')
-    page.wait_for_timeout(1000)
-    page.screenshot(path=f'{OUT}/02-room-mobile.png')
+    page.wait_for_timeout(1100)
+    page.screenshot(path=f'{OUT}/live-02-room.png')
 
-    # combo with the bat
-    for i in range(10):
-        page.mouse.click(W / 2 + (i % 3 - 1) * 34, H * 0.5 + (i % 2) * 30)
-        page.wait_for_timeout(110)
-    page.wait_for_timeout(150)
-    page.screenshot(path=f'{OUT}/03-combo-mobile.png')
-    combo = page.inner_text('#comboNum')
+    for i in range(5):
+        page.mouse.click(190 + (i % 3 - 1) * 28, 400 + (i % 2) * 34)
+        page.wait_for_timeout(150)
+    page.screenshot(path=f'{OUT}/live-03-dummy-hit.png')
 
-    # tag
-    page.click('#tagBtn')
+    # name tag
+    page.click('#nameTagBtn')
     page.wait_for_timeout(450)
-    page.fill('#tagInput', '야근')
-    page.screenshot(path=f'{OUT}/04-tag-sheet-mobile.png')
-    page.click('#tagApply')
+    page.fill('#dummyNameInput', '박과장')
+    page.click('#dummyNameApply')
     page.wait_for_timeout(500)
-    page.screenshot(path=f'{OUT}/05-tagged-mobile.png')
+    page.screenshot(path=f'{OUT}/live-04-nameplate.png')
 
-    # hammer + break
-    page.click('[data-weapon="hammer"]')
-    page.wait_for_timeout(200)
-    broke = False
-    for i in range(10):
-        page.mouse.click(W / 2, H * 0.48)
-        page.wait_for_timeout(180)
-        if i == 0:
-            page.screenshot(path=f'{OUT}/06-hammer-mobile.png')
-        if page.evaluate("() => window.__sr.state.broken") > 0:
-            page.wait_for_timeout(80)
-            page.screenshot(path=f'{OUT}/07-shatter-mobile.png')
-            broke = True
-            break
-        page.wait_for_timeout(240)
-
-    # fever via glove
-    page.evaluate("() => window.__sr.spawn('plates')")
-    page.click('[data-weapon="glove"]')
-    page.wait_for_timeout(300)
-    for i in range(34):
-        page.mouse.click(W / 2 + (i % 4) * 10 - 16, H * 0.5 + (i % 3) * 12)
-        page.wait_for_timeout(58)
-    page.wait_for_timeout(120)
-    fever = page.evaluate("() => document.body.classList.contains('fever')")
-    page.screenshot(path=f'{OUT}/08-fever-mobile.png')
-
-    # finisher
-    page.evaluate("() => { window.__sr.state.gauge = 99; }")
-    page.mouse.click(W / 2, H * 0.5)
+    # glass + power swipe
+    page.click('[data-target="glass"]')
     page.wait_for_timeout(600)
-    ready = page.evaluate("() => document.getElementById('finisherBtn').classList.contains('ready')")
-    page.screenshot(path=f'{OUT}/09-finisher-ready-mobile.png')
-    if ready:
-        page.click('#finisherBtn')
-        page.wait_for_timeout(220)
-        page.screenshot(path=f'{OUT}/10-finisher-mobile.png')
-        page.wait_for_timeout(800)
+    for i in range(2):
+        page.mouse.click(170 + i * 40, 400)
+        page.wait_for_timeout(190)
+    page.mouse.move(140, 500)
+    page.mouse.down()
+    page.mouse.move(330, 320, steps=2)
+    page.wait_for_timeout(140)
+    page.screenshot(path=f'{OUT}/live-05-power.png')
+    page.mouse.up()
+    page.wait_for_timeout(700)
+    page.screenshot(path=f'{OUT}/live-06-glass.png')
 
-    # stats + share
+    # stress stages
+    for v, name in [(8, 's1'), (68, 's3'), (93, 's4')]:
+        page.evaluate(f"() => window.__sr.setStress({v})")
+        page.wait_for_timeout(450)
+        page.screenshot(path=f'{OUT}/live-07-{name}.png')
+
+    # stats sheet
     page.click('#statsBtn')
     page.wait_for_timeout(500)
-    page.screenshot(path=f'{OUT}/11-stats-mobile.png')
-    page.click('#shareBtn')
-    page.wait_for_timeout(600)
-    toast_text = page.inner_text('#toast')
-    page.click('#statsSheet .sheet-cancel')
+    page.screenshot(path=f'{OUT}/live-08-stats.png')
+    page.locator('.sheet-cancel[data-close="statsSheet"]').click()
     page.wait_for_timeout(300)
 
-    # second player, same room
-    ctx2 = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=2, is_mobile=True, has_touch=True)
-    p2 = ctx2.new_page()
-    p2.set_default_timeout(90000)
-    kr_route(p2)
-    p2.goto(BASE + '/?room=live-qa', wait_until='networkidle', timeout=90000)
-    kr_font(p2)
-    p2.click('#enterBtn')
-    p2.wait_for_timeout(1500)
-    for i in range(8):
-        p2.mouse.click(W / 2 - 20 + i * 6, H * 0.5)
-        p2.wait_for_timeout(140)
-    page.wait_for_timeout(250)
-    page.screenshot(path=f'{OUT}/12-shared-room-mobile.png')
-    live = page.inner_text('#liveText')
+    # desktop
+    d = b.new_context(viewport={'width': 1280, 'height': 900})
+    dp = d.new_page()
+    dp.set_default_timeout(120000)
+    dp.on('pageerror', lambda e: errors.append('DESKTOP ' + str(e)))
+    dp.goto(BASE + '/?room=live-qa2', wait_until='domcontentloaded', timeout=120000)
+    dp.wait_for_selector('#enterBtn', timeout=120000)
+    kr(dp)
+    dp.wait_for_timeout(600)
+    dp.click('#enterBtn')
+    dp.wait_for_timeout(1000)
+    dp.screenshot(path=f'{OUT}/live-09-desktop.png')
 
-    # ---------- desktop ----------
-    ctx3 = b.new_context(viewport={'width': 1280, 'height': 800})
-    p3 = ctx3.new_page()
-    p3.set_default_timeout(90000)
-    kr_route(p3)
-    p3.goto(BASE + '/?room=live-qa', wait_until='networkidle', timeout=90000)
-    kr_font(p3)
-    p3.click('#enterBtn')
-    p3.wait_for_timeout(900)
-    p3.screenshot(path=f'{OUT}/13-room-desktop.png')
-    for i in range(5):
-        p3.mouse.click(640, 390)
-        p3.wait_for_timeout(160)
-    p3.wait_for_timeout(200)
-    p3.screenshot(path=f'{OUT}/14-combo-desktop.png')
-
-    print(json.dumps({
-        'combo': combo,
-        'broke': broke,
-        'fever': fever,
-        'finisherReady': ready,
-        'toast': toast_text,
-        'live': live,
-        'state': page.evaluate("() => ({hits: window.__sr.state.hits, broken: window.__sr.state.broken, best: window.__sr.state.bestCombo})"),
-        'errors': errors[:8],
-    }, ensure_ascii=False))
+    # touch swipe test on mobile
+    print(json.dumps(page.evaluate("""() => ({
+      stress: Math.round(window.__sr.state.stress),
+      score: window.__sr.state.score,
+      mood: window.__sr.state.mood,
+      dummyName: window.__sr.state.dummyName,
+      ls: localStorage.getItem('sr.dummyName'),
+      item: window.__sr.item() && window.__sr.item().def.id
+    })"""), ensure_ascii=False))
     b.close()
+
+print('ERRORS', json.dumps(errors, ensure_ascii=False))
