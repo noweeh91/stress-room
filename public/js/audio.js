@@ -317,12 +317,186 @@ window.Sound = (function () {
     }
   }
 
+  /* ---- glass & impact detail ---------------------------------------- */
+
+  function glassHit(power) {
+    if (!ok(18)) return;
+    const p = power ? 1.35 : 1;
+    noise(0.06, { freq: 5200 * p, q: 2.4, gain: 0.16, sweepTo: 2600 });
+    noise(0.03, { freq: 3200, q: 1.2, gain: 0.12 });
+    tone(2800 * p, 0.12, { type: 'sine', gain: 0.05, to: 2100 });
+    tone(140 * p, 0.1, { type: 'sine', gain: 0.1, to: 70 });
+  }
+
+  function crack() {
+    if (!ok(9)) return;
+    for (let i = 0; i < 3; i++) {
+      noise(0.03 + Math.random() * 0.03, {
+        freq: 3600 + Math.random() * 3200,
+        q: 2.2,
+        gain: 0.09 + Math.random() * 0.06,
+        delay: Math.random() * 0.03,
+      });
+    }
+  }
+
+  function whoosh(power) {
+    if (!ok(40)) return;
+    const p = power ? 1.25 : 1;
+    noise(0.19, {
+      type: 'bandpass',
+      freq: 360 * p,
+      q: 1.1,
+      gain: 0.1 * p,
+      sweepTo: 1500 * p,
+      attack: 0.03,
+    });
+  }
+
+  function crit() {
+    if (!ok(30)) return;
+    tone(1568, 0.12, { type: 'triangle', gain: 0.08, to: 2350 });
+    tone(2349, 0.2, { type: 'sine', gain: 0.06, delay: 0.04, to: 3136 });
+    noise(0.12, { freq: 6200, q: 2.6, gain: 0.07 });
+  }
+
+  function ko() {
+    if (!ok(0)) return;
+    tone(720, 0.5, { type: 'triangle', gain: 0.12, to: 130 });
+    noise(0.45, { type: 'bandpass', freq: 1600, q: 0.8, gain: 0.14, sweepTo: 240 });
+    tone(70, 0.35, { type: 'sine', gain: 0.28, to: 38, delay: 0.34 });
+    noise(0.16, { type: 'lowpass', freq: 500, gain: 0.18, delay: 0.34 });
+  }
+
+  function breakthrough() {
+    if (!ok(0)) return;
+    noise(0.14, { type: 'highpass', freq: 900, q: 0.8, gain: 0.22, sweepTo: 5200 });
+    tone(180, 0.3, { type: 'sine', gain: 0.32, to: 60 });
+    for (let i = 0; i < 5; i++) {
+      noise(0.1 + Math.random() * 0.1, {
+        freq: 2200 + Math.random() * 2600,
+        q: 1.4,
+        gain: 0.08,
+        delay: 0.02 + i * 0.045,
+      });
+    }
+  }
+
+  function stageClear() {
+    if (!ok(0)) return;
+    [0, 4, 7, 12].forEach((semi, i) => {
+      tone(523.25 * Math.pow(2, semi / 12), 0.22, {
+        type: 'triangle',
+        gain: 0.07,
+        delay: i * 0.07,
+        to: 523.25 * Math.pow(2, semi / 12) * 1.01,
+      });
+    });
+  }
+
+  /* ---- body sounds: heartbeat, breath, room drone -------------------- */
+
+  let amb = null;
+  let ambStage = 0;
+
+  function ensureAmb() {
+    if (amb || !ctx) return;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 54;
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'lowpass';
+    filt.frequency.value = 240;
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    osc.connect(filt);
+    filt.connect(g);
+    g.connect(master);
+    osc.start();
+
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const nf = ctx.createBiquadFilter();
+    nf.type = 'bandpass';
+    nf.frequency.value = 620;
+    nf.Q.value = 0.55;
+    const ng = ctx.createGain();
+    ng.gain.value = 0;
+    src.connect(nf);
+    nf.connect(ng);
+    ng.connect(master);
+    src.start();
+    amb = { osc, filt, g, src, nf, ng };
+  }
+
+  function setStress(stage) {
+    const c = ensure();
+    if (!c) return;
+    ensureAmb();
+    ambStage = stage;
+    const now = c.currentTime;
+    const drones = [0, 0.012, 0.024, 0.038, 0.055];
+    const airs = [0, 0.006, 0.012, 0.02, 0.028];
+    amb.g.gain.cancelScheduledValues(now);
+    amb.g.gain.linearRampToValueAtTime(drones[stage] || 0, now + 1.1);
+    amb.ng.gain.cancelScheduledValues(now);
+    amb.ng.gain.linearRampToValueAtTime(airs[stage] || 0, now + 1.1);
+    amb.osc.frequency.cancelScheduledValues(now);
+    amb.osc.frequency.linearRampToValueAtTime(46 + stage * 6, now + 1.1);
+    amb.nf.frequency.cancelScheduledValues(now);
+    amb.nf.frequency.linearRampToValueAtTime(520 + stage * 130, now + 1.1);
+  }
+
+  function heartbeat(stage) {
+    if (stage < 2) return;
+    if (!ok(0)) return;
+    const p = stage >= 4 ? 1.25 : stage === 3 ? 1.1 : 0.9;
+    tone(62 * p, 0.14, { type: 'sine', gain: 0.16 + stage * 0.03, to: 40, attack: 0.012 });
+    tone(52 * p, 0.12, { type: 'sine', gain: 0.1 + stage * 0.02, to: 34, delay: 0.19, attack: 0.012 });
+    noise(0.08, { type: 'lowpass', freq: 180, q: 0.7, gain: 0.04 + stage * 0.012 });
+  }
+
+  function breath(stage) {
+    if (stage < 3) return;
+    if (!ok(0)) return;
+    const strong = stage >= 4 ? 1.4 : 1;
+    noise(0.55, {
+      type: 'bandpass',
+      freq: 620,
+      q: 0.8,
+      gain: 0.035 * strong,
+      attack: 0.22,
+      sweepTo: 380,
+    });
+  }
+
   function setEnabled(v) {
     enabled = !!v;
     if (master) master.gain.value = enabled ? 0.82 : 0;
   }
 
-  return { unlock, hit, shatter, combo, fever, finisher, ui, setEnabled, isEnabled: () => enabled };
+  return {
+    unlock,
+    hit,
+    shatter,
+    combo,
+    fever,
+    finisher,
+    ui,
+    glassHit,
+    crack,
+    whoosh,
+    crit,
+    ko,
+    breakthrough,
+    stageClear,
+    heartbeat,
+    breath,
+    setStress,
+    setEnabled,
+    isEnabled: () => enabled,
+  };
 })();
 
 window.Vibe = (function () {
@@ -339,10 +513,17 @@ window.Vibe = (function () {
     fever: [12, 30, 12, 30, 70],
     finisher: [45, 30, 90, 40, 180],
     combo: [10, 20, 14],
+    crit: [8, 16, 22],
+    power: [26, 14, 42],
+    ko: [40, 32, 120],
+    breakthrough: [30, 12, 60, 20, 90],
   };
 
   function buzz(kind) {
     if (!enabled || !supported) return;
+    try {
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    } catch (e) {}
     const p = PATTERNS[kind] || PATTERNS.bat;
     try {
       navigator.vibrate(p);

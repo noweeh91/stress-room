@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#0a0b0e" />
+<meta name="theme-color" content="#cfeaff" />
 <meta name="description" content="링크 하나로 들어와서 다 같이 부수는 온라인 스트레스방. 로그인 없이 바로." />
 <title>스트레스방 — 지금 다 같이 부수는 중</title>
 <meta property="og:title" content="스트레스방 💥" />
@@ -14,37 +14,192 @@
 <meta property="og:image" content="https://stress-room.onrender.com/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="스트레스방 — 야근 스티커가 붙은 모니터를 부수는 화면" />
+<meta property="og:image:alt" content="스트레스방 — 야구방망이로 유리벽을 부수는 화면" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body>
+<body class="s2">
+
+<!-- ───────────────────────── icon set ───────────────────────── -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ib" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="currentColor" stop-opacity=".34" />
+      <stop offset="1" stop-color="currentColor" stop-opacity=".06" />
+    </linearGradient>
+    <linearGradient id="ib2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="currentColor" stop-opacity=".42" />
+      <stop offset="1" stop-color="currentColor" stop-opacity=".08" />
+    </linearGradient>
+  </defs>
+
+  <symbol id="i-bat" viewBox="0 0 24 24">
+    <g transform="rotate(-40 12 12)">
+      <circle cx="12" cy="21.6" r="1.7" fill="currentColor" fill-opacity=".5" stroke="currentColor" stroke-width="1" />
+      <rect x="11" y="15" width="2" height="5.8" rx="1" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1" />
+      <path d="M10 15.4c-.2-4.6-.5-7.4-.5-9.4 0-2.6.9-4.4 2.5-4.4s2.5 1.8 2.5 4.4c0 2-.3 4.8-.5 9.4z" fill="url(#ib)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+      <path d="M11.2 13.6c.1-3 .2-5 .8-6.6" stroke="currentColor" stroke-opacity=".45" stroke-width="1" stroke-linecap="round" />
+    </g>
+  </symbol>
+
+  <symbol id="i-hammer" viewBox="0 0 24 24">
+    <g transform="rotate(36 12 12)">
+      <rect x="11.1" y="9.2" width="1.8" height="11.4" rx=".9" fill="url(#ib2)" stroke="currentColor" stroke-width="1.2" />
+      <rect x="5.6" y="3.4" width="12.8" height="6.2" rx="2" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" />
+      <path d="M7.8 4.6h7.6" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" />
+    </g>
+  </symbol>
+
+  <symbol id="i-glove" viewBox="0 0 24 24">
+    <path d="M6.4 15.6V9.8C6.4 6.3 9 3.4 12.3 3.4s5.9 2.9 5.9 6.4v5.8z" fill="currentColor" fill-opacity=".82" />
+    <path d="M6.4 9.4c-1.7 0-3 1.2-3 2.8 0 1.6 1.3 2.8 3 2.8z" fill="currentColor" fill-opacity=".82" />
+    <rect x="6.6" y="15" width="11.2" height="4.4" rx="1.8" fill="currentColor" fill-opacity=".5" />
+    <path d="M9 9.6c.9 1.2 2.4 1.6 3.8 1" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-pan" viewBox="0 0 24 24">
+    <ellipse cx="9.6" cy="13" rx="7" ry="5.2" fill="currentColor" fill-opacity=".24" stroke="currentColor" stroke-width="1.7" />
+    <ellipse cx="9.6" cy="12.4" rx="4.6" ry="3.2" fill="currentColor" fill-opacity=".26" stroke="currentColor" stroke-opacity=".35" stroke-width="1" />
+    <path d="M16.4 12.2h4.4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+    <path d="M6.2 8.9c1-.9 2.3-1.5 3.6-1.7" stroke="currentColor" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-glass" viewBox="0 0 24 24">
+    <rect x="4" y="3.2" width="16" height="17.6" rx="2.2" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" />
+    <path d="m12 9.6-2.4 2.2 2.9 1.6-1.5 2.6M12 9.6l2.5 2-1.1 2.4M12 9.6V6.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M6.6 5.6 9 3.9" stroke="currentColor" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-dummy" viewBox="0 0 24 24">
+    <circle cx="12" cy="6.4" r="3.4" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" />
+    <path d="M9 10.4h6l1.4 5.4H7.6z" fill="url(#ib2)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+    <path d="M7.2 11.2 4.6 14M16.8 11.2 19.4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M12 15.8v3.2M9.4 21h5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M9.6 19.4h4.8" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" />
+  </symbol>
+
+  <symbol id="i-monitor" viewBox="0 0 24 24">
+    <rect x="3.4" y="4" width="17.2" height="11.6" rx="2" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" />
+    <path d="M9 8.4h6M9 11.4h4" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" />
+    <path d="M12 15.6v3.2M8.6 20.4h6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-plates" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="6.6" rx="7.6" ry="2.6" fill="url(#ib)" stroke="currentColor" stroke-width="1.4" />
+    <ellipse cx="12" cy="11.6" rx="8.4" ry="2.8" fill="url(#ib)" stroke="currentColor" stroke-width="1.4" />
+    <ellipse cx="12" cy="16.8" rx="9" ry="3" fill="url(#ib)" stroke="currentColor" stroke-width="1.4" />
+  </symbol>
+
+  <symbol id="i-printer" viewBox="0 0 24 24">
+    <path d="M7 8V4.2h10V8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    <rect x="3.6" y="8" width="16.8" height="8.4" rx="1.8" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" />
+    <path d="M7 16.4h10v3.4H7z" fill="url(#ib2)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    <circle cx="17" cy="11" r=".9" fill="currentColor" />
+  </symbol>
+
+  <symbol id="i-phone" viewBox="0 0 24 24">
+    <rect x="7.2" y="2.8" width="9.6" height="18.4" rx="2.6" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" />
+    <path d="M10.6 5.4h2.8" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" />
+    <path d="M9.4 9.4h5.2M9.4 12.6h3.4" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-box" viewBox="0 0 24 24">
+    <path d="M3.8 8.2 12 4l8.2 4.2v8.2L12 20.6l-8.2-4.2z" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    <path d="M3.8 8.2 12 12.4l8.2-4.2M12 12.4v8.2" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="i-sandbag" viewBox="0 0 24 24">
+    <path d="M12 2.6v3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M8.6 6.4h6.8l1.4 6.6c0 4-2.2 7-5.1 7s-5.1-3-5.1-7z" fill="url(#ib2)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    <path d="M8 10.4h8" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" />
+  </symbol>
+
+  <symbol id="i-sound" viewBox="0 0 24 24">
+    <path d="M4 9.4h3l4.4-3.8v12.8L7 14.6H4z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    <path class="wave" d="M15 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.8 7.8 0 0 1 0 10.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-vibe" viewBox="0 0 24 24">
+    <rect x="8.6" y="3.6" width="6.8" height="16.8" rx="2" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.5" />
+    <path d="M5.4 8.4v7.2M18.6 8.4v7.2M2.6 10.4v3.2M21.4 10.4v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-note" viewBox="0 0 24 24">
+    <path d="M5.4 3.8h13.2v11.6L14 20.2H5.4z" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    <path d="M14 15.4h4.6L14 20.2z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+    <path d="M8.4 8h7.2M8.4 11.4h4.6" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4.4 19.6h15.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    <rect x="6" y="12" width="3.4" height="5.4" rx="1.2" fill="url(#ib2)" stroke="currentColor" stroke-width="1.3" />
+    <rect x="11" y="8" width="3.4" height="9.4" rx="1.2" fill="url(#ib2)" stroke="currentColor" stroke-width="1.3" />
+    <rect x="16" y="4.8" width="3.4" height="12.6" rx="1.2" fill="url(#ib2)" stroke="currentColor" stroke-width="1.3" />
+  </symbol>
+
+  <symbol id="i-hand" viewBox="0 0 24 24">
+    <path d="M8.4 12V5.6a1.5 1.5 0 0 1 3 0V11m0-1.2V4.8a1.5 1.5 0 0 1 3 0v6m0-.6V6.6a1.5 1.5 0 0 1 3 0v6.2c0 4.2-2.2 7-6 7-2.6 0-4.3-1.3-5.4-3.4L4.6 13a1.5 1.5 0 0 1 2.4-1.7l1.4 1.5" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-bolt" viewBox="0 0 24 24">
+    <path d="M13.6 2.6 5.4 13.4h5.2l-.6 8 8.6-11.2h-5.4z" fill="url(#ib2)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <path d="m12 3.2 2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.9l-5.3 2.9 1.1-6L3.4 9.6l6-.8z" fill="url(#ib2)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="i-tag" viewBox="0 0 24 24">
+    <path d="M3.4 5.2h13.2l4 6.8-4 6.8H3.4a1.4 1.4 0 0 1-1.4-1.4V6.6a1.4 1.4 0 0 1 1.4-1.4Z" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    <circle cx="6.6" cy="12" r="1.6" fill="currentColor" />
+    <path d="M10.4 9.6h6.4M10.4 12h4.6" stroke="currentColor" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round" />
+  </symbol>
+</svg>
+
 <canvas id="stage" aria-label="스트레스방 무대"></canvas>
 
 <div class="fx-vignette" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-burn" aria-hidden="true"></div>
 <div id="feverRing" class="fever-ring" aria-hidden="true"></div>
 
 <header class="top">
   <div class="live-pill" id="livePill">
     <span class="live-dot" aria-hidden="true"></span>
-    <span id="liveText">지금 1명이 같이 부수는 중</span>
+    <span id="liveText">혼자 부수는 중</span>
   </div>
   <div class="top-actions">
     <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 켜기" aria-pressed="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z"/><path class="wave" d="M15.6 8.6a4.6 4.6 0 0 1 0 6.8M18.3 6.2a8 8 0 0 1 0 11.6"/></svg>
+      <svg class="ic" aria-hidden="true"><use href="#i-sound" /></svg>
     </button>
     <button class="icon-btn" id="vibeBtn" type="button" aria-label="진동 켜기" aria-pressed="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2.4"/><path d="M4.6 8v8M19.4 8v8"/></svg>
+      <svg class="ic" aria-hidden="true"><use href="#i-vibe" /></svg>
     </button>
     <button class="name-chip" id="nameBtn" type="button">
       <span id="nameText">손님</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/></svg>
     </button>
   </div>
 </header>
 
-<div class="total-chip">오늘 부순 것 <b id="totalNum">0</b>개</div>
+<div class="hud">
+  <div class="panel score-panel">
+    <span class="hud-k">SCORE</span>
+    <b class="hud-num" id="scoreNum">0</b>
+  </div>
+  <div class="panel stage-panel">
+    <span class="hud-k" id="modeLabel">STAGE</span>
+    <b class="hud-num" id="stageNum">1</b>
+    <div class="obj-bar"><i id="objBar"></i></div>
+  </div>
+</div>
 
 <div class="combo-layer" aria-live="polite">
   <div class="combo" id="combo">
@@ -53,7 +208,12 @@
   </div>
 </div>
 
-<div class="fever-banner" id="feverBanner">FEVER MODE!!</div>
+<div class="stage-banner" id="stageBanner" aria-hidden="true">
+  <b id="stageBannerTitle">STAGE 1</b>
+  <span id="stageBannerSub"></span>
+</div>
+
+<div class="fever-banner" id="feverBanner">STRESS MAX</div>
 
 <button class="finisher" id="finisherBtn" type="button">
   <span class="finisher-glow" aria-hidden="true"></span>
@@ -64,50 +224,116 @@
 <div class="ticker" id="ticker"><span id="tickerText"></span></div>
 
 <footer class="bottom">
-  <div class="gauge-row">
-    <div class="gauge-label">분노</div>
-    <div class="gauge" id="gauge"><i id="gaugeFill"></i></div>
-    <div class="gauge-pct" id="gaugePct">0%</div>
+  <div class="stress-row">
+    <div class="stress-label">
+      <svg class="ic" aria-hidden="true"><use href="#i-bolt" /></svg>
+      <b id="stressStageName">긴장</b>
+    </div>
+    <div class="stress-meter" id="stressMeter">
+      <div class="stress-fill" id="stressFill"></div>
+      <div class="stress-ticks" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+    <div class="stress-pct"><b id="stressPct">34</b><i>%</i></div>
+  </div>
+
+  <div class="target-row">
+    <button class="t-chip wave-chip" id="waveChip" type="button" aria-pressed="true">
+      <span>웨이브</span>
+    </button>
+    <div class="t-scroll" id="targetChips">
+      <button class="t-chip" data-target="glass" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-glass" /></svg><span>유리깨기</span>
+      </button>
+      <button class="t-chip" data-target="dummy" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-dummy" /></svg><span>사람모형</span>
+      </button>
+      <button class="t-chip" data-target="monitor" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-monitor" /></svg><span>모니터</span>
+      </button>
+      <button class="t-chip" data-target="plates" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-plates" /></svg><span>접시탑</span>
+      </button>
+      <button class="t-chip" data-target="printer" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-printer" /></svg><span>복합기</span>
+      </button>
+      <button class="t-chip" data-target="phone" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg><span>폰</span>
+      </button>
+      <button class="t-chip" data-target="pdfbox" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-box" /></svg><span>서류박스</span>
+      </button>
+      <button class="t-chip" data-target="sandbag" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-sandbag" /></svg><span>샌드백</span>
+      </button>
+    </div>
   </div>
 
   <div class="weapons" id="weapons" role="group" aria-label="무기 선택">
     <button class="weapon" data-weapon="bat" type="button" aria-pressed="true">
-      <span class="w-art" aria-hidden="true">🏏</span>
+      <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-bat" /></svg></span>
       <span class="w-name">야구방망이</span>
+      <span class="w-sub">양손 그립</span>
     </button>
     <button class="weapon" data-weapon="hammer" type="button" aria-pressed="false">
-      <span class="w-art" aria-hidden="true">🔨</span>
+      <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-hammer" /></svg></span>
       <span class="w-name">오함마</span>
+      <span class="w-sub">무게 중심</span>
     </button>
     <button class="weapon" data-weapon="glove" type="button" aria-pressed="false">
-      <span class="w-art" aria-hidden="true">🥊</span>
-      <span class="w-name">연타 글러브</span>
+      <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-glove" /></svg></span>
+      <span class="w-name">글러브</span>
+      <span class="w-sub">빠른 연타</span>
     </button>
     <button class="weapon" data-weapon="pan" type="button" aria-pressed="false">
-      <span class="w-art" aria-hidden="true">🍳</span>
+      <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-pan" /></svg></span>
       <span class="w-name">프라이팬</span>
+      <span class="w-sub">한손 스냅</span>
     </button>
   </div>
 
   <div class="under-row">
     <button class="chip-btn rage" id="tagBtn" type="button">
-      <span aria-hidden="true">🔥</span> 화나는 것 붙이기
+      <svg class="ic" aria-hidden="true"><use href="#i-note" /></svg><span>화나는 것 붙이기</span>
     </button>
-    <button class="chip-btn" id="statsBtn" type="button">이번 판 기록</button>
+    <button class="chip-btn" id="statsBtn" type="button">
+      <svg class="ic" aria-hidden="true"><use href="#i-chart" /></svg><span>기록</span>
+    </button>
+    <button class="chip-btn square" id="nameTagBtn" type="button" aria-label="사람 모형 이름 붙이기">
+      <svg class="ic" aria-hidden="true"><use href="#i-tag" /></svg>
+    </button>
+    <button class="chip-btn square" id="gloveBtn" type="button" aria-label="장갑 착용 전환" aria-pressed="false">
+      <svg class="ic" aria-hidden="true"><use href="#i-hand" /></svg>
+    </button>
   </div>
 </footer>
 
 <!-- 입장 -->
 <div class="gate" id="gate">
   <div class="gate-card">
-    <div class="gate-eyebrow">ONLINE STRESS ROOM</div>
+    <div class="gate-eyebrow">STRESS ROOM</div>
     <h1>스트레스방</h1>
-    <p class="gate-sub">로그인 없이, 링크만 누르면 바로.<br />모니터도 접시도 다 부숴버리세요.</p>
+    <p class="gate-sub">로그인 없이, 링크만 누르면 바로.<br />유리도 사람모형도 다 부숴버리세요.</p>
+
     <label class="gate-label" for="gateName">닉네임</label>
     <div class="gate-name-row">
       <input id="gateName" type="text" maxlength="14" autocomplete="off" spellcheck="false" />
-      <button class="dice" id="diceBtn" type="button" aria-label="닉네임 새로 뽑기">⟳</button>
+      <button class="dice" id="diceBtn" type="button" aria-label="닉네임 새로 뽑기">
+        <svg class="ic" aria-hidden="true"><use href="#i-star" /></svg>
+      </button>
     </div>
+
+    <div class="gate-stress">
+      <div class="gate-stress-head">
+        <span>지금 내 스트레스</span>
+        <b id="stressPickLabel">보통</b>
+      </div>
+      <div class="stress-pick" role="group" aria-label="시작 스트레스" id="stressPick">
+        <button data-level="low" type="button" aria-pressed="false"><span>낮게</span><i>차분하게</i></button>
+        <button data-level="mid" type="button" aria-pressed="true"><span>보통</span><i>그냥 하던 대로</i></button>
+        <button data-level="high" type="button" aria-pressed="false"><span>높게</span><i>이미 한계</i></button>
+      </div>
+    </div>
+
     <div class="gate-room" id="gateRoom"></div>
     <button class="gate-enter" id="enterBtn" type="button">
       <span>부수러 들어가기</span>
@@ -133,6 +359,22 @@
   </div>
 </div>
 
+<!-- 사람 모형 이름 -->
+<div class="sheet" id="dummyNameSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="dummyNameSheet"></div>
+  <div class="sheet-card">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2>사람 모형 이름</h2>
+    <p class="sheet-sub">가슴 명찰에 붙일 이름이에요. 이 기기에만 저장되고, 같은 방 사람에게는 보이지 않아요.</p>
+    <div class="tag-input-row">
+      <input id="dummyNameInput" type="text" maxlength="12" placeholder="예) 김대리" autocomplete="off" />
+      <button class="sheet-do" id="dummyNameApply" type="button">붙이기</button>
+    </div>
+    <div class="tag-suggest" id="dummyNameRecent"></div>
+    <button class="sheet-cancel" data-close="dummyNameSheet" type="button">닫기</button>
+  </div>
+</div>
+
 <!-- 닉네임 -->
 <div class="sheet" id="nameSheet" aria-hidden="true">
   <div class="sheet-backdrop" data-close="nameSheet"></div>
@@ -155,15 +397,15 @@
     <div class="sheet-grab" aria-hidden="true"></div>
     <h2>이번 판 기록</h2>
     <div class="stats-grid">
+      <div><b id="stScore">0</b><span>점수</span></div>
       <div><b id="stBroken">0</b><span>부순 것</span></div>
       <div><b id="stCombo">0</b><span>최고 콤보</span></div>
-      <div><b id="stHits">0</b><span>총 타격</span></div>
-      <div><b id="stTime">0:00</b><span>부순 시간</span></div>
+      <div><b id="stStage">1</b><span>도달 스테이지</span></div>
     </div>
     <div class="stats-line" id="statsLine"></div>
     <div class="stats-actions">
       <button class="sheet-do wide" id="againBtn" type="button">다시 한 판</button>
-      <button class="sheet-soft" id="shareBtn" type="button">공유 링크 복사</button>
+      <button class="sheet-soft" id="shareBtn" type="button">공유 링크</button>
     </div>
     <button class="sheet-cancel" data-close="statsSheet" type="button">계속 부수기</button>
   </div>
