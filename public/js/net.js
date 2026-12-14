@@ -108,8 +108,24 @@ window.Net = (function () {
     return raw({ t: 'break', item, w, tag });
   }
 
+  function joinRoom(nextRoom, nextName) {
+    room = nextRoom || room;
+    if (nextName) name = nextName;
+    wanted = true;
+    retry = 0;
+    if (ws) {
+      try {
+        ws.onclose = null;
+        ws.close();
+      } catch (e) {}
+      ws = null;
+    }
+    open();
+  }
+
   return {
     connect,
+    joinRoom,
     rename,
     hit,
     broke,
