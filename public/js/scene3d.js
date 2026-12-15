@@ -360,6 +360,333 @@ window.Scene3D = (function () {
     return texFrom(c);
   }
 
+  /* ── 실내(사무실·스매시룸) 텍스처 ─────────────────────────────── */
+
+  function hazardStripes(g, w, h, band, step, angle) {
+    g.save();
+    g.translate(w / 2, h / 2);
+    g.rotate(angle == null ? -Math.PI / 4 : angle);
+    const span = Math.hypot(w, h);
+    for (let i = -span; i < span; i += step) {
+      const k = Math.round(i / step);
+      g.fillStyle = k % 2 === 0 ? '#ffd21f' : '#0f1216';
+      g.fillRect(-span, i, span * 2, band);
+    }
+    g.restore();
+  }
+
+  /* 바닥: 산업용 카본 타일 */
+  function floorTileTexture() {
+    const S = 512;
+    const n = 2;
+    const t = S / n;
+    const { c, g } = canvas2d(S, S);
+    g.fillStyle = '#23272d';
+    g.fillRect(0, 0, S, S);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const v = 0.92 + (((i * 3 + j * 5) % 4) * 0.075);
+        const r = Math.round(0x45 * v);
+        g.fillStyle = 'rgb(' + r + ',' + (r + 4) + ',' + (r + 9) + ')';
+        g.fillRect(i * t + 4, j * t + 4, t - 8, t - 8);
+        g.fillStyle = 'rgba(255,255,255,0.09)';
+        g.fillRect(i * t + 4, j * t + 4, t - 8, 3);
+        g.fillStyle = 'rgba(0,0,0,0.35)';
+        g.fillRect(i * t + 4, j * t + t - 11, t - 8, 7);
+      }
+    }
+    for (let i = 0; i < 2400; i++) {
+      const x = Math.random() * S;
+      const y = Math.random() * S;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.1)';
+      g.fillRect(x, y, 1.7, 1.7);
+    }
+    g.fillStyle = '#191c21';
+    for (let i = 0; i <= n; i++) {
+      g.fillRect(i * t - 3, 0, 6, S);
+      g.fillRect(0, i * t - 3, S, 6);
+    }
+    return texFrom(c);
+  }
+
+  /* 바닥 위험 표시 링 (노랑·검정 사선) */
+  function hazardRingTexture() {
+    const S = 1024;
+    const cx = S / 2;
+    const cy = S / 2;
+    const R = 500;
+    const r = 392;
+    const { c, g } = canvas2d(S, S);
+    g.clearRect(0, 0, S, S);
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, R, 0, Math.PI * 2);
+    g.clip();
+    g.fillStyle = '#ffd21f';
+    g.fillRect(0, 0, S, S);
+    hazardStripes(g, S, S, 46, 92, -Math.PI / 4);
+    g.restore();
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = '#000';
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    g.strokeStyle = 'rgba(12,14,17,0.95)';
+    g.lineWidth = 10;
+    g.beginPath();
+    g.arc(cx, cy, R - 6, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.arc(cx, cy, r + 6, 0, Math.PI * 2);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,246,214,0.5)';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(cx, cy, R - 15, 0, Math.PI * 2);
+    g.stroke();
+    return texFrom(c);
+  }
+
+  /* 바닥 스텐실 'SMASH ZONE' */
+  function smashZoneTexture() {
+    const W = 1024;
+    const H = 288;
+    const { c, g } = canvas2d(W, H);
+    g.clearRect(0, 0, W, H);
+    g.save();
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '900 132px ' + KFONT;
+    g.fillStyle = 'rgba(255,210,31,0.95)';
+    g.fillText('SMASH ZONE', W / 2, H / 2 + 4);
+    g.lineWidth = 5;
+    g.strokeStyle = 'rgba(10,12,15,0.75)';
+    g.strokeText('SMASH ZONE', W / 2, H / 2 + 4);
+    g.fillStyle = 'rgba(255,210,31,0.85)';
+    g.font = '800 40px ' + KFONT;
+    g.fillText('· 통제구역 ·', W / 2, H - 34);
+    g.restore();
+    return texFrom(c);
+  }
+
+  /* 벽면: 건메탈 패널 + 하단 웨인스코팅 + 위험 표시 띠 */
+  function wallTexture(opt) {
+    opt = opt || {};
+    const W = 1024;
+    const H = 512;
+    const { c, g } = canvas2d(W, H);
+    g.fillStyle = opt.base || '#6e7783';
+    g.fillRect(0, 0, W, H);
+    // 브러시드 메탈 결
+    for (let i = 0; i < 240; i++) {
+      const x = Math.random() * W;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+      g.fillRect(x, 0, rand(1, 3), H);
+    }
+    const lg = g.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, 'rgba(255,255,255,0.12)');
+    lg.addColorStop(0.45, 'rgba(255,255,255,0)');
+    lg.addColorStop(1, 'rgba(0,0,0,0.38)');
+    g.fillStyle = lg;
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) {
+      g.fillStyle = 'rgba(228,236,244,0.06)';
+      g.fillRect(Math.random() * W, Math.random() * H * 0.62, rand(8, 52), rand(1, 3));
+    }
+    for (let i = 0; i < 40; i++) {
+      g.fillStyle = 'rgba(10,12,16,0.16)';
+      g.fillRect(Math.random() * W, Math.random() * H * 0.62, rand(6, 40), rand(2, 10));
+    }
+    for (let x = 0; x <= W; x += 128) {
+      g.fillStyle = 'rgba(16,19,24,0.62)';
+      g.fillRect(x - 3, 0, 6, H);
+      g.fillStyle = 'rgba(226,236,246,0.22)';
+      g.fillRect(x + 3, 0, 2, H);
+    }
+    const wy = Math.round(H * 0.64);
+    g.fillStyle = '#3b444f';
+    g.fillRect(0, wy, W, H - wy);
+    g.fillStyle = 'rgba(255,255,255,0.12)';
+    g.fillRect(0, wy, W, 4);
+    g.fillStyle = '#c8332a';
+    g.fillRect(0, wy + 4, W, 5);
+    for (let x = 0; x <= W; x += 160) {
+      g.fillStyle = 'rgba(0,0,0,0.34)';
+      g.fillRect(x, wy + 12, 3, H - wy - 24);
+      g.fillStyle = 'rgba(255,255,255,0.07)';
+      g.fillRect(x + 3, wy + 12, 2, H - wy - 24);
+    }
+    const hy = H - 30;
+    g.save();
+    g.beginPath();
+    g.rect(0, hy, W, 30);
+    g.clip();
+    hazardStripes(g, W, H, 24, 48, -Math.PI / 4);
+    g.restore();
+    g.fillStyle = 'rgba(0,0,0,0.5)';
+    g.fillRect(0, hy - 4, W, 4);
+    return texFrom(c);
+  }
+
+  /* 천장 */
+  function ceilingTexture() {
+    const S = 512;
+    const { c, g } = canvas2d(S, S);
+    g.fillStyle = '#1d2229';
+    g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 1100; i++) {
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.09)';
+      g.fillRect(Math.random() * S, Math.random() * S, 2, 2);
+    }
+    g.strokeStyle = 'rgba(8,10,14,0.8)';
+    g.lineWidth = 5;
+    for (let i = 0; i <= 4; i++) {
+      g.beginPath();
+      g.moveTo((i * S) / 4, 0);
+      g.lineTo((i * S) / 4, S);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(0, (i * S) / 4);
+      g.lineTo(S, (i * S) / 4);
+      g.stroke();
+    }
+    return texFrom(c);
+  }
+
+  /* 벽면 경고판: DANGER · 스트레스 해방구역 */
+  function dangerSignTexture() {
+    const W = 1024;
+    const H = 480;
+    const { c, g } = canvas2d(W, H);
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#171b20';
+    roundRect(g, 8, 8, W - 16, H - 16, 28);
+    g.fill();
+    g.strokeStyle = '#ffd21f';
+    g.lineWidth = 10;
+    roundRect(g, 8, 8, W - 16, H - 16, 28);
+    g.stroke();
+    g.save();
+    g.beginPath();
+    roundRect(g, 30, 30, W - 60, 96, 16);
+    g.clip();
+    hazardStripes(g, W, H, 44, 88, -Math.PI / 4);
+    g.restore();
+    g.fillStyle = 'rgba(15,18,22,0.92)';
+    roundRect(g, 54, 46, 296, 64, 12);
+    g.fill();
+    g.fillStyle = '#ffd21f';
+    g.font = '900 52px ' + KFONT;
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.fillText('DANGER', 74, 80);
+    g.fillStyle = '#101318';
+    g.font = '900 40px ' + KFONT;
+    g.fillText('위험', 380, 80);
+    // 경고 삼각형
+    g.save();
+    g.translate(122, 290);
+    g.beginPath();
+    g.moveTo(0, -92);
+    g.lineTo(88, 66);
+    g.lineTo(-88, 66);
+    g.closePath();
+    g.fillStyle = '#ffd21f';
+    g.fill();
+    g.lineWidth = 9;
+    g.strokeStyle = '#101318';
+    g.stroke();
+    g.fillStyle = '#101318';
+    g.font = '900 108px ' + KFONT;
+    g.textAlign = 'center';
+    g.fillText('!', 0, 6);
+    g.restore();
+    g.textAlign = 'left';
+    g.fillStyle = '#ffffff';
+    g.font = '900 74px ' + KFONT;
+    g.fillText('스트레스 해방구역', 250, 236);
+    g.fillStyle = '#ffd21f';
+    g.font = '800 40px ' + KFONT;
+    g.fillText('SMASH ZONE', 254, 300);
+    g.fillStyle = '#c2cad4';
+    g.font = '600 27px ' + KFONT;
+    g.fillText('지정된 대상만 파손 · 보호장비 착용 · 출입 시 결재', 254, 348);
+    g.save();
+    g.beginPath();
+    g.rect(30, H - 62, W - 60, 32);
+    g.clip();
+    hazardStripes(g, W, H, 26, 52, -Math.PI / 4);
+    g.restore();
+    return texFrom(c);
+  }
+
+  /* 카션 테이프 */
+  function tapeTexture() {
+    const W = 1024;
+    const H = 128;
+    const { c, g } = canvas2d(W, H);
+    g.fillStyle = '#ffd21f';
+    g.fillRect(0, 0, W, H);
+    hazardStripes(g, W, H, 34, 68, -Math.PI / 4);
+    g.fillStyle = 'rgba(255,210,31,0.92)';
+    g.font = '900 62px ' + KFONT;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    [150, 470, 790].forEach(function (x) {
+      const w = g.measureText('DANGER').width + 40;
+      g.fillStyle = 'rgba(255,210,31,0.96)';
+      g.fillRect(x - w / 2, 30, w, 68);
+      g.fillStyle = '#0e1115';
+      g.fillText('DANGER', x, 66);
+    });
+    const t = texFrom(c);
+    t.wrapS = T.RepeatWrapping;
+    t.wrapT = T.ClampToEdgeWrapping;
+    return t;
+  }
+
+  function wallClockTexture() {
+    const S = 256;
+    const { c, g } = canvas2d(S, S);
+    g.clearRect(0, 0, S, S);
+    g.fillStyle = '#f7f8fa';
+    g.beginPath();
+    g.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#2a2f36';
+    g.lineWidth = 10;
+    g.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      g.strokeStyle = i % 3 === 0 ? '#2a2f36' : '#969ea9';
+      g.lineWidth = i % 3 === 0 ? 7 : 4;
+      g.beginPath();
+      g.moveTo(S / 2 + Math.cos(a) * (S / 2 - 26), S / 2 + Math.sin(a) * (S / 2 - 26));
+      g.lineTo(S / 2 + Math.cos(a) * (S / 2 - 40), S / 2 + Math.sin(a) * (S / 2 - 40));
+      g.stroke();
+    }
+    g.strokeStyle = '#2a2f36';
+    g.lineCap = 'round';
+    g.lineWidth = 9;
+    g.beginPath();
+    g.moveTo(S / 2, S / 2);
+    g.lineTo(S / 2 - 44, S / 2 - 40);
+    g.stroke();
+    g.lineWidth = 6;
+    g.strokeStyle = '#d8412f';
+    g.beginPath();
+    g.moveTo(S / 2, S / 2);
+    g.lineTo(S / 2 + 22, S / 2 - 74);
+    g.stroke();
+    g.fillStyle = '#2a2f36';
+    g.beginPath();
+    g.arc(S / 2, S / 2, 8, 0, Math.PI * 2);
+    g.fill();
+    return texFrom(c);
+  }
+
   /* ───────────────────────────── factory ───────────────────────────── */
 
   function create(canvas) {
@@ -392,42 +719,41 @@ window.Scene3D = (function () {
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 0.96;
 
     const scene = new T.Scene();
-    scene.fog = new T.Fog(0xe9f2fb, 20, 70);
+    scene.fog = new T.Fog(0x12161b, 15, 40);
 
     const camera = new T.PerspectiveCamera(40, 1, 0.1, 140);
     camera.position.set(0, 1.78, 4.9);
     camera.lookAt(0, 0.9, 0);
 
-    /* environment map for glass / metal reflections */
+    /* environment map — 실내 반사: 어두운 천장, 사무실 형광, 창밖 빛 */
     (function envmap() {
       const { c, g } = canvas2d(1024, 512);
-      const sky = g.createLinearGradient(0, 0, 0, 512);
-      sky.addColorStop(0, '#5fb8f2');
-      sky.addColorStop(0.42, '#bfe6ff');
-      sky.addColorStop(0.55, '#fff0dd');
-      sky.addColorStop(1, '#e7dcc4');
-      g.fillStyle = sky;
+      const room = g.createLinearGradient(0, 0, 0, 512);
+      room.addColorStop(0, '#1e242c');
+      room.addColorStop(0.3, '#3d4753');
+      room.addColorStop(0.52, '#b9c4cd');
+      room.addColorStop(0.72, '#e6e2d8');
+      room.addColorStop(1, '#33383f');
+      g.fillStyle = room;
       g.fillRect(0, 0, 1024, 512);
-      const sun = g.createRadialGradient(250, 130, 10, 250, 130, 230);
-      sun.addColorStop(0, 'rgba(255,252,232,1)');
-      sun.addColorStop(0.25, 'rgba(255,244,205,0.7)');
-      sun.addColorStop(1, 'rgba(255,240,200,0)');
-      g.fillStyle = sun;
-      g.fillRect(0, 0, 1024, 512);
-      g.fillStyle = 'rgba(255,255,255,0.75)';
-      for (let i = 0; i < 12; i++) {
-        const x = Math.random() * 1024;
-        const y = 130 + Math.random() * 120;
-        const s = 20 + Math.random() * 40;
-        g.beginPath();
-        g.arc(x, y, s, 0, Math.PI * 2);
-        g.arc(x + s * 1.1, y + s * 0.2, s * 0.8, 0, Math.PI * 2);
-        g.arc(x - s * 1.1, y + s * 0.3, s * 0.7, 0, Math.PI * 2);
-        g.fill();
+      // 천장 형광 바
+      for (let i = 0; i < 5; i++) {
+        g.fillStyle = 'rgba(228,242,255,0.92)';
+        g.fillRect(70 + i * 190, 60, 130, 14);
       }
+      // 창밖 확산광
+      const win = g.createRadialGradient(760, 250, 8, 760, 250, 210);
+      win.addColorStop(0, 'rgba(240,248,255,1)');
+      win.addColorStop(0.5, 'rgba(214,232,248,0.6)');
+      win.addColorStop(1, 'rgba(200,220,240,0)');
+      g.fillStyle = win;
+      g.fillRect(520, 100, 480, 320);
+      // 벽 쪽 앰버 반사
+      g.fillStyle = 'rgba(246,197,24,0.16)';
+      g.fillRect(0, 300, 1024, 26);
       const tex = new T.CanvasTexture(c);
       tex.mapping = T.EquirectangularReflectionMapping;
       tex.colorSpace = T.SRGBColorSpace;
@@ -438,14 +764,15 @@ window.Scene3D = (function () {
     })();
 
     /* lights */
-    const hemi = new T.HemisphereLight(0xbfe0ff, 0xffd6ac, 0.46);
+    const hemi = new T.HemisphereLight(0x9fb6d0, 0x22262c, 0.4);
     scene.add(hemi);
 
-    const amb = new T.AmbientLight(0xfff2e0, 0.1);
+    const amb = new T.AmbientLight(0xd8e4f0, 0.09);
     scene.add(amb);
 
-    const sun = new T.DirectionalLight(0xfff0cc, 1.55);
-    sun.position.set(3.4, 7.2, 4.6);
+    const sun = new T.DirectionalLight(0xe9f2ff, 1.35);
+    sun.position.set(3.6, 4.9, 3.4);
+    sun.target.position.set(0, 0.9, -1);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.left = -5.5;
@@ -453,361 +780,538 @@ window.Scene3D = (function () {
     sun.shadow.camera.top = 5.5;
     sun.shadow.camera.bottom = -5.5;
     sun.shadow.camera.near = 0.5;
-    sun.shadow.camera.far = 24;
+    sun.shadow.camera.far = 26;
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.022;
     scene.add(sun);
     scene.add(sun.target);
 
-    const rim = new T.DirectionalLight(0xd8e8ff, 0.35);
-    rim.position.set(-5, 4.2, -4);
+    const rim = new T.DirectionalLight(0x8fb8ff, 0.55);
+    rim.position.set(-4.8, 3.4, -3.6);
     scene.add(rim);
 
-    const bounce = new T.PointLight(0xffd9a8, 0.26, 12, 2);
-    bounce.position.set(0, 0.5, 2.8);
+    /* 스매시 존에 떨어지는 작업등 (대상 가독성) */
+    const work = new T.SpotLight(0xfff2da, 1.35, 10.5, 0.62, 0.45, 1.2);
+    work.position.set(0.15, 3.2, 1.35);
+    work.target.position.set(0, 0.85, -0.15);
+    scene.add(work);
+    scene.add(work.target);
+
+    const bounce = new T.PointLight(0xffcf9a, 0.22, 8, 2);
+    bounce.position.set(0, 0.5, 2.4);
     scene.add(bounce);
 
-    /* sky dome */
-    (function sky() {
-      const geo = new T.SphereGeometry(70, 40, 24);
-      const m = new T.ShaderMaterial({
-        side: T.BackSide,
-        depthWrite: false,
-        fog: false,
-        uniforms: {
-          top: { value: new T.Color(0x59b4f0) },
-          mid: { value: new T.Color(0xbfe4ff) },
-          low: { value: new T.Color(0xfbe6f1) },
-        },
-        vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader:
-          'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 vP;' +
-          'void main(){ float h = clamp(normalize(vP).y * 1.15 + 0.06, 0.0, 1.0);' +
-          'vec3 c = mix(low, mid, smoothstep(0.0, 0.34, h)); c = mix(c, top, smoothstep(0.3, 0.92, h));' +
-          'gl_FragColor = vec4(c, 1.0); }',
-      });
-      const dome = new T.Mesh(geo, m);
-      scene.add(dome);
+    /* ═════════ 내부 무대: 사무실 + DANGER 스매시룸 ═════════ */
+    const ROOM = { back: -4.35, side: 5.15, top: 3.35, front: 7.0 };
+    const roomDepth = ROOM.front - ROOM.back;
+    const roomMidZ = (ROOM.back + ROOM.front) / 2;
+
+    const steelMat = mat(0x5f6975, { metalness: 0.6, roughness: 0.42, envMapIntensity: 1.1 });
+    const steelDarkMat = mat(0x39414b, { metalness: 0.55, roughness: 0.52, envMapIntensity: 0.9 });
+    const concreteMat = mat(0x767f8a, { roughness: 0.9, metalness: 0.12 });
+    const ledMat = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdcecff, emissiveIntensity: 1.45, roughness: 0.3 });
+    const warnMat = new T.MeshStandardMaterial({ color: 0xffd21f, emissive: 0xffa000, emissiveIntensity: 0.45, roughness: 0.5 });
+    const beaconMat = new T.MeshStandardMaterial({ color: 0x7d1c13, emissive: 0xff3a26, emissiveIntensity: 0.2, roughness: 0.35, metalness: 0.15 });
+    let signMat = null;
+
+    /* ── 바닥 · 스매시 패드 · 위험 링 ─────────────────────── */
+    (function floorPlate() {
+      const tex = floorTileTexture();
+      tex.wrapS = tex.wrapT = T.RepeatWrapping;
+      tex.repeat.set(7, 7);
+      const f = new T.Mesh(
+        new T.PlaneGeometry(11.6, roomDepth),
+        new T.MeshStandardMaterial({ map: tex, roughness: 0.46, metalness: 0.1, envMapIntensity: 0.4 })
+      );
+      f.rotation.x = -Math.PI / 2;
+      f.position.set(0, 0, roomMidZ);
+      f.receiveShadow = true;
+      scene.add(f);
+
+      const pad = new T.Mesh(new T.CircleGeometry(2.18, 64), mat(0x474f59, { roughness: 0.5, metalness: 0.12 }));
+      pad.rotation.x = -Math.PI / 2;
+      pad.position.set(0, 0.004, 0.12);
+      pad.receiveShadow = true;
+      scene.add(pad);
+
+      const ring = new T.Mesh(
+        new T.PlaneGeometry(3.54, 3.54),
+        new T.MeshStandardMaterial({ map: hazardRingTexture(), emissive: 0x6b5200, emissiveIntensity: 0.35, transparent: true, roughness: 0.5, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: -2 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, 0.009, 0.12);
+      ring.receiveShadow = true;
+      scene.add(ring);
+
+      const stencil = new T.Mesh(
+        new T.PlaneGeometry(1.86, 0.52),
+        new T.MeshStandardMaterial({ map: smashZoneTexture(), emissive: 0x6b5200, emissiveIntensity: 0.3, transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -3 })
+      );
+      stencil.rotation.x = -Math.PI / 2;
+      stencil.position.set(0, 0.01, 1.62);
+      stencil.rotation.z = Math.PI;
+      scene.add(stencil);
     })();
 
-    /* ground */
-    const ground = new T.Mesh(
-      new T.CircleGeometry(60, 64),
-      mat(0xb99ae2, { roughness: 0.98 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.02;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    /* ── 벽 · 천장 · 기둥 ─────────────────────────────────── */
+    (function shell() {
+      const backMat = new T.MeshStandardMaterial({ map: wallTexture({ base: '#565e68' }), roughness: 0.92, metalness: 0.02 });
+      const back = new T.Mesh(new T.PlaneGeometry(11.6, ROOM.top), backMat);
+      back.position.set(0, ROOM.top / 2, ROOM.back);
+      back.receiveShadow = true;
+      scene.add(back);
 
-    const grass = new T.Mesh(new T.CircleGeometry(16, 48), mat(0xceb2ee, { roughness: 1 }));
-    grass.rotation.x = -Math.PI / 2;
-    grass.position.y = -0.01;
-    grass.receiveShadow = true;
-    scene.add(grass);
+      const sideMatL = new T.MeshStandardMaterial({ map: wallTexture({ base: '#505862' }), roughness: 0.92, metalness: 0.02 });
+      const sideMatR = new T.MeshStandardMaterial({ map: wallTexture({ base: '#5a626c' }), roughness: 0.92, metalness: 0.02 });
+      [-1, 1].forEach((s) => {
+        const w = new T.Mesh(new T.PlaneGeometry(roomDepth, ROOM.top), s < 0 ? sideMatL : sideMatR);
+        w.position.set(s * ROOM.side, ROOM.top / 2, roomMidZ);
+        w.rotation.y = (-s * Math.PI) / 2;
+        w.receiveShadow = true;
+        scene.add(w);
+      });
 
-    /* ── deck ─────────────────────────────────────────────── */
-    const deck = new T.Group();
-    scene.add(deck);
-    const plankMats = [0xc08046, 0xb97440, 0xcb8f57, 0xac6a37].map((c) => mat(c, { roughness: 0.85 }));
-    for (let i = 0; i < 17; i++) {
-      const z = -1.62 + i * 0.31;
-      const p = new T.Mesh(roundedBoxGeo(4.7, 0.12, 0.285, 0.035, 2), plankMats[i % plankMats.length]);
-      p.position.set(0, -0.06, z);
-      p.receiveShadow = true;
-      p.castShadow = false;
-      deck.add(p);
-    }
-    const deckEdge = new T.Mesh(roundedBoxGeo(4.9, 0.16, 5.5, 0.06, 2), mat(0x96652f));
-    deckEdge.position.set(0, -0.16, 0.95);
-    deckEdge.receiveShadow = true;
-    deck.add(deckEdge);
-    [0.35, 2.1, 3.75].forEach((z) => {
-      const line = new T.Mesh(new T.BoxGeometry(4.7, 0.005, 0.012), mat(0xb8865a, { roughness: 1 }));
-      line.position.set(0, 0.004, z);
-      deck.add(line);
-    });
+      const ceil = new T.Mesh(
+        new T.PlaneGeometry(11.6, roomDepth),
+        new T.MeshStandardMaterial({ map: ceilingTexture(), roughness: 0.95, metalness: 0.04 })
+      );
+      ceil.rotation.x = Math.PI / 2;
+      ceil.position.set(0, ROOM.top, roomMidZ);
+      scene.add(ceil);
 
-    /* round play mat */
-    const rug = new T.Mesh(new T.CylinderGeometry(0.95, 0.95, 0.02, 48), mat(0x6fc0b1, { roughness: 0.95 }));
-    rug.position.set(0, 0.012, 0);
-    rug.receiveShadow = true;
-    scene.add(rug);
-    const rugRing = new T.Mesh(new T.TorusGeometry(0.95, 0.022, 8, 64), mat(0xfff9ec, { roughness: 0.9 }));
-    rugRing.rotation.x = Math.PI / 2;
-    rugRing.position.set(0, 0.023, 0);
-    scene.add(rugRing);
-    const rugRing2 = new T.Mesh(new T.TorusGeometry(0.7, 0.012, 8, 64), mat(0xfff9ec, { roughness: 0.9 }));
-    rugRing2.rotation.x = Math.PI / 2;
-    rugRing2.position.set(0, 0.023, 0);
-    scene.add(rugRing2);
+      // 벽 밖으로 새지 않도록 감싸는 어두운 셸
+      const shellOuter = new T.Mesh(
+        new T.SphereGeometry(26, 24, 16),
+        new T.MeshBasicMaterial({ color: 0x0f1216, side: T.BackSide, fog: true })
+      );
+      scene.add(shellOuter);
 
-    /* ── fence ───────────────────────────────────────────── */
-    (function fence() {
-      const g = new T.Group();
-      g.position.z = -2.25;
-      const picketMat = mat(0xfffdf6, { roughness: 0.8 });
-      const railMat = mat(0xf6ecd8, { roughness: 0.85 });
-      for (let x = -4.4; x <= 4.4; x += 0.42) {
-        const skip = Math.abs(x) < 0.5;
-        if (skip) continue;
-        const p = new T.Group();
-        const body = new T.Mesh(roundedBoxGeo(0.13, 0.62, 0.075, 0.055, 2), picketMat);
-        body.position.y = 0.31;
+      // 기둥 (콘크리트 + 위험 표시 하단 띠)
+      const bandTex = (function () {
+        const { c, g } = canvas2d(512, 128);
+        hazardStripes(g, 512, 128, 30, 60, -Math.PI / 4);
+        const t = texFrom(c);
+        t.wrapS = T.RepeatWrapping;
+        return t;
+      })();
+      const bandMat = new T.MeshStandardMaterial({ map: bandTex, roughness: 0.7 });
+      function pillar(x, z, w) {
+        const g = new T.Group();
+        const body = new T.Mesh(roundedBoxGeo(w, ROOM.top, w, 0.04, 2), concreteMat);
+        body.position.y = ROOM.top / 2;
         body.castShadow = true;
-        p.add(body);
-        const tip = new T.Mesh(new T.SphereGeometry(0.065, 12, 10), picketMat);
-        tip.position.y = 0.62;
-        tip.scale.y = 0.62;
-        tip.castShadow = true;
-        p.add(tip);
-        p.position.x = x;
-        g.add(p);
+        body.receiveShadow = true;
+        g.add(body);
+        const cap = new T.Mesh(roundedBoxGeo(w + 0.08, 0.1, w + 0.08, 0.03, 2), mat(0x4b535c, { roughness: 0.72, metalness: 0.35 }));
+        cap.position.y = ROOM.top - 0.06;
+        g.add(cap);
+        const band = new T.Mesh(roundedBoxGeo(w + 0.012, 0.5, w + 0.012, 0.03, 2), bandMat);
+        band.position.y = 0.3;
+        band.receiveShadow = true;
+        g.add(band);
+        const base = new T.Mesh(roundedBoxGeo(w + 0.16, 0.1, w + 0.16, 0.03, 2), mat(0x30353b, { roughness: 0.8 }));
+        base.position.y = 0.05;
+        base.receiveShadow = true;
+        g.add(base);
+        g.position.set(x, 0, z);
+        scene.add(g);
       }
-      [0.2, 0.46].forEach((y) => {
-        [-1, 1].forEach((side) => {
-          const rail = new T.Mesh(roundedBoxGeo(4.0, 0.075, 0.05, 0.024, 2), railMat);
-          rail.position.set(side * 2.5, y, 0);
-          rail.castShadow = true;
-          g.add(rail);
+      pillar(-4.86, -4.06, 0.56);
+      pillar(4.86, -4.06, 0.56);
+      pillar(-4.98, 1.9, 0.5);
+      pillar(4.98, 1.9, 0.5);
+      pillar(-3.1, -4.2, 0.42);
+      pillar(3.0, -4.2, 0.42);
+    })();
+
+    /* ── 천장 빔 · LED 조명 · 경광등 ─────────────────────── */
+    (function ceilingRig() {
+      [-3.95, -2.55, -0.55, 1.9].forEach((z) => {
+        const beam = new T.Mesh(roundedBoxGeo(11.5, 0.26, 0.16, 0.02, 2), steelMat);
+        beam.position.set(0, ROOM.top - 0.15, z);
+        scene.add(beam);
+        const fl = new T.Mesh(roundedBoxGeo(11.5, 0.03, 0.32, 0.01, 2), steelDarkMat);
+        fl.position.set(0, ROOM.top - 0.28, z);
+        scene.add(fl);
+      });
+
+      // 매다는 LED 바
+      function ledBar(x, z, len, yOff) {
+        const g = new T.Group();
+        const y = ROOM.top - (yOff || 0.66);
+        const housing = new T.Mesh(roundedBoxGeo(len, 0.1, 0.24, 0.025, 2), steelDarkMat);
+        housing.position.y = y;
+        g.add(housing);
+        const panel = new T.Mesh(roundedBoxGeo(len - 0.14, 0.035, 0.18, 0.012, 2), ledMat);
+        panel.position.y = y - 0.06;
+        g.add(panel);
+        [-1, 1].forEach((s) => {
+          const rod = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, (yOff || 0.66) - 0.1, 8), steelMat);
+          rod.position.set(s * (len / 2 - 0.22), y + (yOff || 0.66) / 2 + 0.02, 0);
+          g.add(rod);
         });
+        g.position.set(x, 0, z);
+        scene.add(g);
+      }
+
+      ledBar(0, -3.95, 2.2, 0.34);
+
+      // 벽 경광등 (스트레스 단계에서 점등)
+      const beaconBase = new T.Mesh(new T.CylinderGeometry(0.13, 0.15, 0.1, 16), steelDarkMat);
+      beaconBase.rotation.x = Math.PI / 2;
+      beaconBase.position.set(0, 2.86, ROOM.back + 0.09);
+      scene.add(beaconBase);
+      const dome = new T.Mesh(new T.SphereGeometry(0.13, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), beaconMat);
+      dome.rotation.x = Math.PI / 2;
+      dome.position.set(0, 2.83, ROOM.back + 0.2);
+      scene.add(dome);
+      const cage = new T.Mesh(new T.TorusGeometry(0.132, 0.012, 6, 20), steelMat);
+      cage.position.set(0, 2.83, ROOM.back + 0.19);
+      scene.add(cage);
+    })();
+
+    /* ── 뒤 벽 사무실 창 + 블라인드 ───────────────────────── */
+    (function officeWindow(cx, cy, w, h) {
+      const z = ROOM.back + 0.05;
+      const g = new T.Group();
+      g.position.set(cx, cy, z);
+      const frameMat = mat(0x6b737e, { metalness: 0.45, roughness: 0.42 });
+      const glass = new T.Mesh(
+        new T.PlaneGeometry(w - 0.08, h - 0.08),
+        new T.MeshStandardMaterial({ color: 0x9fb6cc, emissive: 0x93aec6, emissiveIntensity: 0.5, roughness: 0.4, metalness: 0.1 })
+      );
+      glass.position.set(0, 0, 0.005);
+      g.add(glass);
+      [
+        [w, 0.07, 0, h / 2],
+        [w, 0.07, 0, -h / 2],
+        [0.07, h, -w / 2, 0],
+        [0.07, h, w / 2, 0],
+      ].forEach(([bw, bh, bx, by]) => {
+        const bar = new T.Mesh(roundedBoxGeo(bw, bh, 0.1, 0.02, 2), frameMat);
+        bar.position.set(bx, by, 0.045);
+        bar.castShadow = true;
+        g.add(bar);
       });
-      [-4.4, 4.4].forEach((x) => {
-        const post = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.78, 12), picketMat);
-        post.position.set(x, 0.39, 0);
-        post.castShadow = true;
-        g.add(post);
+      [-w / 6, w / 6].forEach((bx) => {
+        const mull = new T.Mesh(roundedBoxGeo(0.05, h - 0.05, 0.09, 0.015, 2), frameMat);
+        mull.position.set(bx, 0, 0.05);
+        g.add(mull);
       });
+      const slatMat = mat(0x89929c, { roughness: 0.82 });
+      const slatMat2 = mat(0x7d868f, { roughness: 0.82 });
+      const n = 13;
+      for (let i = 0; i < n; i++) {
+        const s = new T.Mesh(roundedBoxGeo(w - 0.1, 0.035, 0.055, 0.014, 2), i % 2 ? slatMat2 : slatMat);
+        s.position.set(0, -h / 2 + 0.08 + (i * (h - 0.16)) / (n - 1), 0.1);
+        s.rotation.x = -0.36;
+        g.add(s);
+      }
+      const head = new T.Mesh(roundedBoxGeo(w - 0.02, 0.09, 0.14, 0.02, 2), frameMat);
+      head.position.set(0, h / 2 + 0.03, 0.1);
+      g.add(head);
+      const sill = new T.Mesh(roundedBoxGeo(w + 0.14, 0.07, 0.22, 0.025, 2), mat(0x5d646e, { roughness: 0.75, metalness: 0.25 }));
+      sill.position.set(0, -h / 2 - 0.06, 0.09);
+      sill.castShadow = true;
+      sill.receiveShadow = true;
+      g.add(sill);
+      scene.add(g);
+    })(-2.05, 2.28, 2.9, 1.16);
+
+    /* ── DANGER 경고판 ────────────────────────────────────── */
+    (function dangerSign() {
+      const tex = dangerSignTexture();
+      signMat = new T.MeshStandardMaterial({
+        map: tex,
+        emissive: 0xffffff,
+        emissiveMap: tex,
+        emissiveIntensity: 0.16,
+        roughness: 0.55,
+        metalness: 0.08,
+      });
+      const board = new T.Mesh(new T.PlaneGeometry(2.3, 1.08), signMat);
+      board.position.set(1.3, 2.3, ROOM.back + 0.06);
+      scene.add(board);
+      const bracket = new T.Mesh(roundedBoxGeo(2.44, 0.06, 0.09, 0.02, 2), steelMat);
+      bracket.position.set(1.3, 2.86, ROOM.back + 0.05);
+      scene.add(bracket);
+    })();
+
+    /* ── 화이트보드 + 스티키 노트 ─────────────────────────── */
+    (function whiteboard() {
+      const g = new T.Group();
+      g.position.set(2.05, 1.15, ROOM.back + 0.05);
+      const frame = new T.Mesh(roundedBoxGeo(1.76, 1.0, 0.06, 0.03, 2), mat(0x9aa2ac, { metalness: 0.35, roughness: 0.45 }));
+      frame.castShadow = true;
+      g.add(frame);
+      const face = new T.Mesh(new T.PlaneGeometry(1.66, 0.9), mat(0xf6f8f6, { roughness: 0.42, metalness: 0.02 }));
+      face.position.z = 0.035;
+      g.add(face);
+      const notes = [
+        { t: '마감 D-3', bg: '#ff9d8f', border: '#e06a60', x: -0.56, y: 0.24, r: 0.06 },
+        { t: '결재 대기', bg: '#ffd873', border: '#e0b23e', x: -0.12, y: 0.26, r: -0.05 },
+        { t: '야근 확정', bg: '#a8e0c8', border: '#6cb99b', x: 0.34, y: 0.22, r: 0.03 },
+        { t: '다시 작성', bg: '#ffc2d6', border: '#e08aa8', x: 0.58, y: -0.06, r: -0.08 },
+        { t: '회의 9시', bg: '#c9d8ff', border: '#8fa4e0', x: -0.44, y: -0.1, r: 0.04 },
+      ];
+      notes.forEach((n) => {
+        const m = new T.Mesh(
+          new T.PlaneGeometry(0.26, 0.13),
+          new T.MeshStandardMaterial({
+            map: labelTexture(n.t, { fontSize: 46, w: 380, h: 190, bg: n.bg, border: n.border, color: '#3f3226', tilt: n.r }),
+            transparent: true,
+            roughness: 0.85,
+          })
+        );
+        m.position.set(n.x, n.y, 0.045);
+        m.rotation.z = n.r * 0.4;
+        g.add(m);
+      });
+      const tray = new T.Mesh(roundedBoxGeo(1.5, 0.045, 0.12, 0.02, 2), mat(0xb9c0c9, { metalness: 0.4, roughness: 0.4 }));
+      tray.position.set(0, -0.53, 0.06);
+      g.add(tray);
+      const marker = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, 0.24, 10), mat(0xd8412f, { roughness: 0.5 }));
+      marker.rotation.z = Math.PI / 2;
+      marker.position.set(-0.3, -0.49, 0.08);
+      g.add(marker);
       scene.add(g);
     })();
 
-    /* ── trees ───────────────────────────────────────────── */
-    const treeCanopies = [];
-    function tree(x, z, s, baseColor, canopyColor) {
-      const g = new T.Group();
-      g.position.set(x, 0, z);
-      g.scale.setScalar(s);
-      const trunk = new T.Mesh(new T.CylinderGeometry(0.16, 0.26, 1.5, 12), mat(baseColor, { roughness: 0.95 }));
-      trunk.position.y = 0.75;
-      trunk.castShadow = true;
-      g.add(trunk);
-      const branch = new T.Mesh(new T.CylinderGeometry(0.08, 0.12, 0.7, 10), mat(baseColor, { roughness: 0.95 }));
-      branch.position.set(0.28, 1.25, 0.04);
-      branch.rotation.z = -0.6;
-      g.add(branch);
-      const cm = mat(canopyColor, { roughness: 0.95 });
-      const cm2 = mat(canopyColor, { roughness: 0.95 });
-      cm2.color.offsetHSL(0, 0.02, 0.05);
-      const blobs = [
-        [0, 2.1, 0, 0.95],
-        [0.62, 1.92, 0.2, 0.72],
-        [-0.6, 1.98, 0.1, 0.76],
-        [0.2, 2.55, -0.1, 0.7],
-        [-0.25, 1.66, 0.5, 0.6],
-      ];
-      blobs.forEach((b, i) => {
-        const m = new T.Mesh(new T.SphereGeometry(b[3], 20, 16), i % 2 ? cm2 : cm);
-        m.position.set(b[0], b[1], b[2]);
-        m.scale.y = 0.92;
-        m.castShadow = true;
-        m.receiveShadow = true;
-        g.add(m);
-        treeCanopies.push(m);
-      });
-      scene.add(g);
-      return g;
-    }
-    tree(-5.4, -9.2, 2.1, 0xb98d66, 0xe98fbe);
-    tree(-9.2, -7.4, 1.6, 0xb98d66, 0x7cc98a);
-    tree(6.4, -9.6, 2.0, 0xc09570, 0xe595bd);
-    tree(10.2, -7.2, 1.5, 0xc09570, 0xeb9cc8);
-    tree(-2.2, -15.5, 1.7, 0xb4845f, 0x6fbf7d);
-    tree(3.0, -16.5, 1.9, 0xb4845f, 0x8fcb98);
+    /* ── 사무실 소품: 캐비닛 · 박스 · 파티션 · 소화기 ─────── */
+    (function officeProps() {
+      const metal = mat(0x7c8794, { metalness: 0.6, roughness: 0.38, envMapIntensity: 1.1 });
+      const metalDark = mat(0x565f6a, { metalness: 0.55, roughness: 0.42 });
+      const paper = mat(0xf1efe8, { roughness: 0.9 });
 
-    /* bushes + flowers */
-    (function flora() {
-      const bushMat = mat(0x93cf80, { roughness: 0.95 });
-      for (let i = 0; i < 14; i++) {
-        const b = new T.Mesh(new T.SphereGeometry(rand(0.22, 0.42), 14, 12), bushMat);
-        const x = rand(-5.5, 5.5);
-        const z = rand(-3.4, -2.4);
-        if (Math.abs(x) < 1.6) continue;
-        b.position.set(x, rand(0.16, 0.28), z);
-        b.scale.y = 0.78;
+      // 4단 서류 캐비닛
+      const cab = new T.Group();
+      cab.position.set(-1.68, 0, -3.92);
+      const cabBody = new T.Mesh(roundedBoxGeo(0.62, 1.44, 0.55, 0.035, 2), metal);
+      cabBody.position.y = 0.74;
+      cabBody.castShadow = true;
+      cab.add(cabBody);
+      for (let i = 0; i < 4; i++) {
+        const y = 0.2 + i * 0.33;
+        const drawer = new T.Mesh(roundedBoxGeo(0.56, 0.28, 0.035, 0.02, 2), metalDark);
+        drawer.position.set(0, y, 0.28);
+        cab.add(drawer);
+        const handle = new T.Mesh(roundedBoxGeo(0.2, 0.035, 0.05, 0.015, 2), mat(0xd7dde4, { metalness: 0.7, roughness: 0.3 }));
+        handle.position.set(0, y + 0.05, 0.31);
+        cab.add(handle);
+        const label = new T.Mesh(new T.PlaneGeometry(0.14, 0.05), new T.MeshStandardMaterial({ map: labelTexture(['결재함', '진행중', '반려함', '완료'][i], { fontSize: 40, w: 320, h: 110, bg: '#fdfbf4', border: '#cfc9ba', color: '#4a4a4a' }), transparent: true, roughness: 0.9 }));
+        label.position.set(0, y - 0.06, 0.3);
+        cab.add(label);
+      }
+      const cabTop = new T.Mesh(roundedBoxGeo(0.66, 0.05, 0.59, 0.02, 2), metalDark);
+      cabTop.position.y = 1.48;
+      cab.add(cabTop);
+      scene.add(cab);
+
+      // 종이 더미 + 머그
+      const stack = new T.Mesh(roundedBoxGeo(0.34, 0.13, 0.26, 0.01, 2), paper);
+      stack.position.set(-2.1, 1.58, -3.92);
+      stack.rotation.y = 0.12;
+      stack.castShadow = true;
+      scene.add(stack);
+      const mug = new T.Mesh(new T.CylinderGeometry(0.055, 0.048, 0.11, 14), mat(0xd8553f, { roughness: 0.4 }));
+      mug.position.set(-1.42, 1.56, -3.88);
+      mug.castShadow = true;
+      scene.add(mug);
+
+      // 골판지 보관 박스 더미
+      const cardboard = mat(0xbe8f55, { roughness: 0.92 });
+      const cardboard2 = mat(0xae8149, { roughness: 0.92 });
+      function box(x, y, z, w, h, d, rotY, m) {
+        const b = new T.Mesh(roundedBoxGeo(w, h, d, 0.02, 2), m || cardboard);
+        b.position.set(x, y, z);
+        b.rotation.y = rotY || 0;
         b.castShadow = true;
         b.receiveShadow = true;
         scene.add(b);
+        const tape = new T.Mesh(new T.PlaneGeometry(w * 0.62, 0.055), mat(0xe8dcc4, { roughness: 0.9 }));
+        tape.rotation.x = -Math.PI / 2;
+        tape.position.set(x, y + h / 2 + 0.003, z);
+        scene.add(tape);
+        const lab = new T.Mesh(new T.PlaneGeometry(w * 0.5, h * 0.3), new T.MeshStandardMaterial({ map: labelTexture('2024 결산', { fontSize: 40, w: 340, h: 120, bg: '#f6f2e6', border: '#c9c1ad', color: '#584b36' }), transparent: true, roughness: 0.9 }));
+        lab.position.set(x + Math.sin(rotY || 0) * (d / 2 + 0.004), y + h * 0.1, z + Math.cos(rotY || 0) * (d / 2 + 0.004));
+        lab.rotation.y = rotY || 0;
+        scene.add(lab);
       }
-      const petalColors = [0xffd0e0, 0xffe6a8, 0xd9c9ff, 0xffffff, 0xffb9d1];
-      for (let i = 0; i < 26; i++) {
-        const x = rand(-5, 5);
-        const z = rand(-3.2, -1.1);
-        if (Math.abs(x) < 1.2 && z > -2.2) continue;
-        const stem = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.16, 6), mat(0x86c98b));
-        stem.position.set(x, 0.08, z);
-        scene.add(stem);
-        const head = new T.Mesh(new T.SphereGeometry(0.055, 10, 8), mat(pick(petalColors), { roughness: 0.7 }));
-        head.position.set(x, 0.18, z);
-        head.scale.y = 0.7;
-        scene.add(head);
-      }
-    })();
+      box(-3.05, 0.26, -3.35, 0.78, 0.52, 0.66, 0.1);
+      box(-3.09, 0.78, -3.33, 0.66, 0.5, 0.6, -0.06, cardboard2);
+      box(-2.99, 1.26, -3.3, 0.5, 0.44, 0.5, 0.16);
+      box(3.14, 0.28, -3.62, 0.72, 0.56, 0.62, -0.14);
+      box(3.05, 0.84, -3.55, 0.56, 0.5, 0.52, 0.08, cardboard2);
 
-    /* ── cream canopy (reference-style) ──────────────────── */
-    (function canopy() {
-      const g = new T.Group();
-      g.position.set(-3.35, 0, -1.35);
-      g.rotation.y = 0.22;
-      const postMat = mat(0xb07a4e, { roughness: 0.85 });
-      [[-0.95, -0.8], [0.95, -0.8], [-0.95, 0.8], [0.95, 0.8]].forEach(([x, z]) => {
-        const p = new T.Mesh(new T.CylinderGeometry(0.055, 0.06, 1.9, 10), postMat);
-        p.position.set(x, 0.95, z);
-        p.castShadow = true;
-        g.add(p);
+      // 사무실 파티션
+      const part = new T.Group();
+      part.position.set(-4.02, 0, -2.42);
+      part.rotation.y = 0.2;
+      const panel = new T.Mesh(roundedBoxGeo(2.25, 1.22, 0.1, 0.04, 2), mat(0x5b6b7e, { roughness: 0.95 }));
+      panel.position.y = 0.72;
+      panel.castShadow = true;
+      panel.receiveShadow = true;
+      part.add(panel);
+      const cap = new T.Mesh(roundedBoxGeo(2.3, 0.055, 0.14, 0.025, 2), mat(0x8a929c, { roughness: 0.55, metalness: 0.25 }));
+      cap.position.y = 1.35;
+      part.add(cap);
+      [-0.82, 0.82].forEach((x) => {
+        const foot = new T.Mesh(roundedBoxGeo(0.1, 0.1, 0.42, 0.03, 2), steelDarkMat);
+        foot.position.set(x, 0.05, 0);
+        part.add(foot);
       });
-      const roof = new T.Mesh(new T.ConeGeometry(1.55, 0.72, 8, 1, true), mat(0xfff4e2, { roughness: 0.9, side: T.DoubleSide }));
-      roof.position.y = 2.05;
-      roof.castShadow = true;
-      g.add(roof);
-      const trim = new T.Mesh(new T.TorusGeometry(1.32, 0.075, 10, 40), mat(0xf7b8cb, { roughness: 0.8 }));
-      trim.rotation.x = Math.PI / 2;
-      trim.position.y = 1.72;
-      g.add(trim);
-      const top = new T.Mesh(new T.SphereGeometry(0.11, 12, 10), mat(0xf2b544, { roughness: 0.5, metalness: 0.3 }));
-      top.position.y = 2.44;
-      g.add(top);
-      const cushion = new T.Mesh(roundedBoxGeo(1.1, 0.16, 0.7, 0.07, 2), mat(0xffe1ec, { roughness: 0.9 }));
-      cushion.position.set(0, 0.1, 0.35);
-      cushion.castShadow = true;
-      g.add(cushion);
-      scene.add(g);
+      scene.add(part);
+
+      // 소화기
+      const ext = new T.Group();
+      ext.position.set(4.24, 0, -3.55);
+      const body = new T.Mesh(new T.CylinderGeometry(0.093, 0.093, 0.44, 18), mat(0xd33a2c, { roughness: 0.42, metalness: 0.1 }));
+      body.position.y = 0.28;
+      body.castShadow = true;
+      ext.add(body);
+      const neck = new T.Mesh(new T.CylinderGeometry(0.035, 0.045, 0.09, 12), mat(0x2f333a, { metalness: 0.6, roughness: 0.4 }));
+      neck.position.y = 0.54;
+      ext.add(neck);
+      const lever = new T.Mesh(roundedBoxGeo(0.18, 0.03, 0.05, 0.012, 2), mat(0x1f2329, { metalness: 0.5, roughness: 0.4 }));
+      lever.position.set(0.03, 0.58, 0);
+      ext.add(lever);
+      const hose = new T.Mesh(new T.TorusGeometry(0.1, 0.014, 6, 14, Math.PI * 1.1), mat(0x22262b, { roughness: 0.8 }));
+      hose.position.set(0, 0.3, 0.09);
+      hose.rotation.set(0, 0, 0.4);
+      ext.add(hose);
+      const band = new T.Mesh(new T.PlaneGeometry(0.15, 0.06), new T.MeshStandardMaterial({ map: labelTexture('소화기', { fontSize: 44, w: 320, h: 120, bg: '#f6f2e6', border: '#c9c1ad', color: '#3d3d3d' }), transparent: true, roughness: 0.9 }));
+      band.position.set(0, 0.34, 0.095);
+      ext.add(band);
+      scene.add(ext);
+
+      // 벽시계
+      const clock = new T.Mesh(
+        new T.CircleGeometry(0.24, 32),
+        new T.MeshStandardMaterial({ map: wallClockTexture(), transparent: true, roughness: 0.45, metalness: 0.1 })
+      );
+      clock.position.set(4.28, 2.34, -0.55);
+      clock.rotation.y = -Math.PI / 2;
+      clock.position.x = ROOM.side - 0.06;
+      scene.add(clock);
+
+      // 바닥 휴지통 + 구겨진 종이
+      const bin = new T.Mesh(new T.CylinderGeometry(0.19, 0.15, 0.4, 18, 1, true), new T.MeshStandardMaterial({ color: 0x4d555f, metalness: 0.55, roughness: 0.45, side: T.DoubleSide }));
+      bin.position.set(3.35, 0.2, -2.5);
+      bin.castShadow = true;
+      scene.add(bin);
+      for (let i = 0; i < 4; i++) {
+        const ball = new T.Mesh(new T.SphereGeometry(rand(0.05, 0.075), 10, 8), mat(0xf2efe6, { roughness: 0.95 }));
+        ball.position.set(3.35 + rand(-0.22, 0.28), 0.06, -2.5 + rand(-0.2, 0.3));
+        ball.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+        ball.scale.set(1, 0.8, 1);
+        ball.castShadow = true;
+        scene.add(ball);
+      }
     })();
 
-    /* string lights */
-    (function lights() {
+    /* ── 카션 테이프 + 스탠리언 ───────────────────────────── */
+    (function cautionLine() {
+      const tapeTex = tapeTexture();
+      const pole = mat(0x8d97a3, { metalness: 0.7, roughness: 0.35, envMapIntensity: 1.1 });
+      function stanchion(x, z) {
+        const g = new T.Group();
+        g.position.set(x, 0, z);
+        const base = new T.Mesh(new T.CylinderGeometry(0.17, 0.19, 0.05, 20), steelDarkMat);
+        base.position.y = 0.03;
+        base.castShadow = true;
+        base.receiveShadow = true;
+        g.add(base);
+        const rod = new T.Mesh(new T.CylinderGeometry(0.026, 0.03, 1.02, 12), pole);
+        rod.position.y = 0.55;
+        rod.castShadow = true;
+        g.add(rod);
+        const knob = new T.Mesh(new T.SphereGeometry(0.042, 14, 10), mat(0xffd21f, { roughness: 0.4, metalness: 0.3 }));
+        knob.position.y = 1.08;
+        g.add(knob);
+        const ring = new T.Mesh(new T.TorusGeometry(0.055, 0.012, 6, 16), pole);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.95;
+        g.add(ring);
+        scene.add(g);
+        return g;
+      }
+      stanchion(-2.42, -1.88);
+      stanchion(2.42, -1.88);
+
+      // 처진 테이프 리본
       const pts = [];
-      for (let i = 0; i <= 18; i++) {
-        const t = i / 18;
-        pts.push(new T.Vector3(-5 + t * 10, 3.05 - Math.sin(t * Math.PI) * 0.55, -2.05));
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
+        const x = lerp(-2.42, 2.42, t);
+        const sag = Math.sin(t * Math.PI) * 0.16;
+        pts.push(new T.Vector3(x, 0.97 - sag, -1.88 + Math.sin(t * Math.PI) * 0.06));
       }
       const curve = new T.CatmullRomCurve3(pts);
-      const wire = new T.Mesh(new T.TubeGeometry(curve, 40, 0.012, 6, false), mat(0x6b5a4a, { roughness: 0.9 }));
-      scene.add(wire);
-      const bulbGeo = new T.SphereGeometry(0.055, 10, 8);
-      const bulbMat = new T.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffd98a, emissiveIntensity: 1.5, roughness: 0.4 });
-      for (let i = 1; i < 18; i += 2) {
-        const p = curve.getPoint(i / 18);
-        const b = new T.Mesh(bulbGeo, bulbMat);
-        b.position.copy(p);
-        b.position.y -= 0.06;
-        scene.add(b);
-      }
-    })();
-
-    /* distant hills + cozy props */
-    (function hills() {
-      const cols = [0xcfc0ec, 0xd8e8d2, 0xe6d8f0];
-      [[-14, -24, 11, 4.2], [9, -27, 13, 5.2], [0, -32, 16, 6]].forEach((h, i) => {
-        const m = new T.Mesh(new T.SphereGeometry(h[2], 24, 16), mat(cols[i], { roughness: 1 }));
-        m.position.set(h[0], -h[2] + h[3] * 0.5, h[1]);
-        m.scale.y = 0.42;
-        m.receiveShadow = false;
-        scene.add(m);
-      });
-      // meadow flowers far out
-      for (let i = 0; i < 40; i++) {
-        const x = rand(-13, 13);
-        const z = rand(-14, -4.2);
-        const stem = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.18, 5), mat(0x8ecf92));
-        stem.position.set(x, 0.09, z);
-        scene.add(stem);
-        const head = new T.Mesh(new T.SphereGeometry(rand(0.045, 0.07), 8, 6), mat(pick([0xffd6e6, 0xfff0b8, 0xe0d4ff, 0xffffff])));
-        head.position.set(x, 0.2, z);
-        head.scale.y = 0.65;
-        scene.add(head);
-      }
-    })();
-
-    (function props() {
-      // potted plant, left of the deck
-      const pot = new T.Mesh(new T.CylinderGeometry(0.2, 0.15, 0.28, 18), mat(0xd99a6c, { roughness: 0.8 }));
-      pot.position.set(-2.05, 0.14, 1.55);
-      pot.castShadow = true;
-      pot.receiveShadow = true;
-      scene.add(pot);
-      const soil = new T.Mesh(new T.CylinderGeometry(0.185, 0.185, 0.02, 16), mat(0x7a5a42));
-      soil.position.set(-2.05, 0.28, 1.55);
-      scene.add(soil);
-      const leafMat = mat(0x8ed3a0, { roughness: 0.85 });
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const leaf = new T.Mesh(new T.SphereGeometry(0.14, 12, 10), leafMat);
-        leaf.position.set(-2.05 + Math.cos(a) * 0.13, 0.42 + (i % 2) * 0.07, 1.55 + Math.sin(a) * 0.13);
-        leaf.scale.set(0.6, 1.15, 0.6);
-        leaf.castShadow = true;
-        scene.add(leaf);
-      }
-
-      // cushion stack right of the deck
-      [0xf7c6d8, 0xffe6b0].forEach((c, i) => {
-        const cu = new T.Mesh(roundedBoxGeo(0.46, 0.14, 0.46, 0.065, 2), mat(c, { roughness: 0.92 }));
-        cu.position.set(2.0, 0.08 + i * 0.13, 1.5);
-        cu.rotation.y = 0.3 + i * 0.2;
-        cu.castShadow = true;
-        cu.receiveShadow = true;
-        scene.add(cu);
-      });
-
-      // little lantern
-      const post = new T.Mesh(new T.CylinderGeometry(0.035, 0.045, 0.62, 10), mat(0xa9794f, { roughness: 0.8 }));
-      post.position.set(1.35, 0.31, 1.85);
-      post.castShadow = true;
-      scene.add(post);
-      const lamp = new T.Mesh(roundedBoxGeo(0.16, 0.2, 0.16, 0.05, 2), new T.MeshStandardMaterial({ color: 0xfff3cf, emissive: 0xffd88a, emissiveIntensity: 0.9, roughness: 0.5 }));
-      lamp.position.set(1.35, 0.72, 1.85);
-      scene.add(lamp);
-      const cap = new T.Mesh(new T.ConeGeometry(0.14, 0.09, 4), mat(0xb98a5e, { roughness: 0.8 }));
-      cap.position.set(1.35, 0.86, 1.85);
-      cap.rotation.y = Math.PI / 4;
-      scene.add(cap);
-
-      // wood log seat far left
-      const log = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.9, 16), mat(0xc49a72, { roughness: 0.9 }));
-      log.rotation.z = Math.PI / 2;
-      log.position.set(-3.1, 0.22, 0.4);
-      log.castShadow = true;
-      log.receiveShadow = true;
-      scene.add(log);
-      const logTop = new T.Mesh(new T.CircleGeometry(0.2, 16), mat(0xdcb894, { roughness: 0.9 }));
-      logTop.position.set(-2.66, 0.22, 0.4);
-      logTop.rotation.y = Math.PI / 2;
-      scene.add(logTop);
-    })();
-
-    /* clouds */
-    const clouds = [];
-    (function skyClouds() {
-      const cm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, emissive: 0xf4f8ff, emissiveIntensity: 0.18, fog: false });
-      for (let i = 0; i < 9; i++) {
-        const g = new T.Group();
-        const n = 3 + Math.floor(Math.random() * 3);
-        for (let j = 0; j < n; j++) {
-          const s = rand(1.1, 2.4);
-          const b = new T.Mesh(new T.SphereGeometry(s, 14, 10), cm);
-          b.position.set(rand(-2.2, 2.2), rand(-0.3, 0.4), rand(-1, 1));
-          b.scale.y = 0.72;
-          g.add(b);
+      const seg = 40;
+      const hw = 0.042;
+      const pos = [];
+      const uv = [];
+      const idx = [];
+      for (let i = 0; i <= seg; i++) {
+        const p = curve.getPoint(i / seg);
+        pos.push(p.x, p.y + hw, p.z);
+        pos.push(p.x, p.y - hw, p.z);
+        const u = (i / seg) * 3;
+        uv.push(u, 1, u, 0);
+        if (i < seg) {
+          const a = i * 2;
+          idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
         }
-        g.position.set(rand(-22, 22), rand(6.5, 11), rand(-30, -18));
-        clouds.push({ g, speed: rand(0.06, 0.16) });
-        scene.add(g);
       }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      const tape = new T.Mesh(geo, new T.MeshStandardMaterial({ map: tapeTex, side: T.DoubleSide, roughness: 0.78, metalness: 0.02, emissive: 0x2a1f00, emissiveIntensity: 0.12 }));
+      tape.castShadow = false;
+      scene.add(tape);
+
+      // 벽 쪽에 한 줄 더 (벽에서 벽으로)
+      const pts2 = [];
+      for (let i = 0; i <= 12; i++) {
+        const t = i / 12;
+        pts2.push(new T.Vector3(lerp(-4.9, -2.55, t), 1.34 - Math.sin(t * Math.PI) * 0.1, ROOM.back + 0.14 + Math.sin(t * Math.PI) * 0.03));
+      }
+      const curve2 = new T.CatmullRomCurve3(pts2);
+      const pos2 = [];
+      const uv2 = [];
+      const idx2 = [];
+      for (let i = 0; i <= 28; i++) {
+        const p = curve2.getPoint(i / 28);
+        pos2.push(p.x, p.y + 0.036, p.z);
+        pos2.push(p.x, p.y - 0.036, p.z);
+        const u = (i / 28) * 2;
+        uv2.push(u, 1, u, 0);
+        if (i < 28) {
+          const a = i * 2;
+          idx2.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        }
+      }
+      const geo2 = new T.BufferGeometry();
+      geo2.setAttribute('position', new T.Float32BufferAttribute(pos2, 3));
+      geo2.setAttribute('uv', new T.Float32BufferAttribute(uv2, 2));
+      geo2.setIndex(idx2);
+      geo2.computeVertexNormals();
+      scene.add(new T.Mesh(geo2, new T.MeshStandardMaterial({ map: tapeTex, side: T.DoubleSide, roughness: 0.8 })));
+
+      // 벽 중단 앰버 경고 스트립 (무드에 따라 밝아짐)
+      [-1, 1].forEach((s) => {
+        const strip = new T.Mesh(roundedBoxGeo(0.045, 0.075, 1.8, 0.018, 2), warnMat);
+        strip.position.set(s * (ROOM.side - 0.05), 1.26, 1.0);
+        scene.add(strip);
+      });
+      const backStrip = new T.Mesh(roundedBoxGeo(2.6, 0.075, 0.045, 0.018, 2), warnMat);
+      backStrip.position.set(-3.7, 1.26, ROOM.back + 0.05);
+      scene.add(backStrip);
     })();
 
-    /* drifting petals */
-    const petalMat = new T.MeshStandardMaterial({ color: 0xffc9e0, roughness: 0.8, side: T.DoubleSide, transparent: true, opacity: 0.95 });
-    const petals = [];
-    let petalTimer = 0;
+    /* 공중에 떠다니는 먼지 · 스모그 (실내 공기감) */
 
     /* ── target mount ────────────────────────────────────── */
     const targetGroup = new T.Group();
@@ -837,6 +1341,7 @@ window.Scene3D = (function () {
       recoil: 0,
       punch: 0,
       lastHit: 0,
+      beaconBase: 0,
     };
 
     /* ─────────────────────── targets ─────────────────────── */
@@ -3836,11 +4341,16 @@ window.Scene3D = (function () {
     /* ─────────────────────── mood ─────────────────────── */
     const MOODS = [
       null,
-      { sun: 0xfff7e4, sunI: 1.55, sky: 0xdff2ff, ground: 0xffe8c8, fog: 0xe6f2ff, amb: 0.16, bounce: 0.3 },
-      { sun: 0xfff0d2, sunI: 1.5, sky: 0xd7ecff, ground: 0xffe0b8, fog: 0xe8ecf8, amb: 0.15, bounce: 0.3 },
-      { sun: 0xffdcae, sunI: 1.45, sky: 0xffd9c4, ground: 0xffc99a, fog: 0xf6dfd2, amb: 0.14, bounce: 0.34 },
-      { sun: 0xffb9a0, sunI: 1.4, sky: 0xffc6c0, ground: 0xffaa8c, fog: 0xf4cfd0, amb: 0.13, bounce: 0.4 },
+      // 1단계 — 차가운 강철빛 사무실 스매시 베이
+      { sun: 0xdce9f8, sunI: 1.3, hemiI: 0.42, sky: 0x9fb6d0, ground: 0x1e2228, fog: 0x0f1317, amb: 0.09, bounceC: 0xffcf9a, bounce: 0.18, work: 1.35, workC: 0xfff4e0, kick: 0.8, kickC: 0xbcd6ff, led: 0xdfefff, ledI: 1.95, warn: 0.08, beacon: 0 },
+      // 2단계 — 경계 (앱버가 섞이기 시작)
+      { sun: 0xe2e9f4, sunI: 1.24, hemiI: 0.4, sky: 0xa6b2c0, ground: 0x24211c, fog: 0x131518, amb: 0.09, bounceC: 0xffd8a8, bounce: 0.22, work: 1.45, workC: 0xffdca8, kick: 0.72, kickC: 0xc9d6ea, led: 0xe6ebf4, ledI: 1.85, warn: 0.32, beacon: 0 },
+      // 3단계 — 앰버 주의등
+      { sun: 0xffb070, sunI: 0.95, hemiI: 0.34, sky: 0xc08a55, ground: 0x2a2016, fog: 0x1a1009, amb: 0.08, bounceC: 0xffa860, bounce: 0.26, work: 1.6, workC: 0xffe2b4, kick: 0.5, kickC: 0xd9c0a0, led: 0xffc47a, ledI: 1.6, warn: 0.9, beacon: 0.7 },
+      // 4단계 — 비상 경광
+      { sun: 0xff8a70, sunI: 0.72, hemiI: 0.26, sky: 0x8a3c36, ground: 0x2a0f0e, fog: 0x1c0908, amb: 0.06, bounceC: 0xff5a45, bounce: 0.2, work: 1.75, workC: 0xfff0e2, kick: 0.42, kickC: 0xd08878, led: 0xff9a86, ledI: 1.45, warn: 1.2, beacon: 2.6 },
     ];
+    let p_bounce_base = 0.18;
     function setMood(m) {
       const p = MOODS[clamp(m, 1, 4)];
       S.mood = clamp(m, 1, 4);
@@ -3848,9 +4358,22 @@ window.Scene3D = (function () {
       sun.intensity = p.sunI;
       hemi.color.setHex(p.sky);
       hemi.groundColor.setHex(p.ground);
+      hemi.intensity = p.hemiI;
       amb.intensity = p.amb;
       bounce.intensity = p.bounce;
       scene.fog.color.setHex(p.fog);
+      work.intensity = p.work;
+      work.color.setHex(p.workC);
+      rim.intensity = p.kick;
+      rim.color.setHex(p.kickC);
+      ledMat.emissive.setHex(p.led);
+      ledMat.emissiveIntensity = p.ledI;
+      warnMat.emissiveIntensity = p.warn;
+      bounce.color.setHex(p.bounceC);
+      beaconMat.emissiveIntensity = 0.2 + p.beacon * 1.6;
+      if (signMat) signMat.emissiveIntensity = 0.14 + p.warn * 0.18;
+      S.beaconBase = p.beacon;
+      p_bounce_base = p.bounce;
     }
 
     /* ─────────────────────── projection helpers ─────────────────────── */
@@ -4098,23 +4621,23 @@ window.Scene3D = (function () {
         if (S.shake < 0.05) S.shake = 0;
       }
 
-      // ambience
-      clouds.forEach((c) => {
-        c.g.position.x += c.speed * dt;
-        if (c.g.position.x > 26) c.g.position.x = -26;
-      });
+      // ambience — 실내 먼지
+      if (S.beaconBase > 0) {
+        beaconMat.emissiveIntensity = 0.2 + S.beaconBase * (0.9 + 0.35 * Math.sin(now / 210));
+        bounce.intensity = p_bounce_base * (0.82 + 0.18 * Math.abs(Math.sin(now / 260)));
+      }
       petalNext -= dt;
       if (petalNext <= 0) {
-        petalNext = rand(0.6, 1.8);
-        const m = new T.MeshBasicMaterial({ color: pick([0xffc9e0, 0xffdcea, 0xffe6f2]), side: T.DoubleSide, transparent: true, opacity: 0.9 });
+        petalNext = rand(0.45, 1.15);
+        const m = new T.MeshBasicMaterial({ color: pick([0xdfe7ef, 0xeef2f7, 0xf7d8a8]), side: T.DoubleSide, transparent: true, opacity: 0.3 });
         const mesh = new T.Mesh(planeGeo, m);
-        mesh.scale.set(rand(0.03, 0.06), rand(0.04, 0.07), 1);
-        mesh.position.set(rand(-4.5, 4.5), rand(2.2, 3.6), rand(-3.2, -0.6));
+        mesh.scale.set(rand(0.014, 0.03), rand(0.014, 0.03), 1);
+        mesh.position.set(rand(-4.2, 4.2), rand(1.3, 3.05), rand(-3.7, -0.2));
         addFx({
           obj: mesh,
-          vel: new T.Vector3(rand(0.15, 0.5), -0.28, rand(-0.1, 0.2)),
-          rot: new T.Vector3(rand(-2, 2), rand(-2, 2), rand(-2, 2)),
-          life: rand(7, 12),
+          vel: new T.Vector3(rand(0.06, 0.22), rand(-0.16, -0.07), rand(-0.06, 0.06)),
+          rot: new T.Vector3(rand(-1.2, 1.2), rand(-1.2, 1.2), rand(-1.2, 1.2)),
+          life: rand(8, 15),
           age: 0,
           type: 'flap',
         });
