@@ -568,7 +568,8 @@
       `방금 ${state.name}님이 ${state.tag ? `'${state.tag}'` : def.short}${josaEul(state.tag || def.short)} ${w.name}${josaRo(w.name)} 박살냄!`
     );
 
-    const delay = def.id === 'dummy' ? 1100 : def.id === 'glass' ? 900 : 640;
+    const delay =
+      def.id === 'dummy' ? 1100 : def.id === 'glass' ? 900 : def.id === 'sandbag' ? 1000 : def.id === 'printer' || def.id === 'phone' || def.id === 'plates' ? 850 : 640;
     scheduleNext(delay);
   }
 

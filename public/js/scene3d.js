@@ -1406,8 +1406,8 @@ window.Scene3D = (function () {
       stool.castShadow = true;
       stool.receiveShadow = true;
       g.add(stool);
-      const plateMat = mat(0xfffdf6, { roughness: 0.35 });
-      const rimMat = mat(0x9fc8e8, { roughness: 0.4 });
+      const plateMat = mat(0xfffdf6, { roughness: 0.28, envMapIntensity: 1.2 });
+      const rimMat = mat(0x9fc8e8, { roughness: 0.36, envMapIntensity: 1.2 });
       const plates = [];
       const profile = [
         new T.Vector2(0.02, 0),
@@ -1417,9 +1417,10 @@ window.Scene3D = (function () {
         new T.Vector2(0.29, 0.045),
         new T.Vector2(0.03, 0.05),
       ];
+      const dishGeo = new T.LatheGeometry(profile, 28);
       for (let i = 0; i < 9; i++) {
         const p = new T.Group();
-        const dish = new T.Mesh(new T.LatheGeometry(profile, 28), plateMat);
+        const dish = new T.Mesh(dishGeo, plateMat);
         p.add(dish);
         const rim = new T.Mesh(new T.TorusGeometry(0.322, 0.009, 6, 36), rimMat);
         rim.rotation.x = Math.PI / 2;
@@ -1441,6 +1442,10 @@ window.Scene3D = (function () {
         name: '접시탑',
         group: g,
         plates,
+        stool,
+        profile,
+        dishGeo,
+        loose: [],
         wobble: 0,
         hits: 0,
         bounds: { xMin: -0.3, xMax: 0.3, yMin: 0.2, yMax: 0.68 },
@@ -1452,35 +1457,79 @@ window.Scene3D = (function () {
 
     function buildPrinter() {
       const g = new T.Group();
-      const body = new T.Mesh(roundedBoxGeo(0.78, 0.36, 0.56, 0.07, 3), mat(0xe9edf3, { roughness: 0.5 }));
-      body.position.y = 0.2;
+      // 사무실 서랍 캐비닛 위에 올린 복합기 (카메라 높이에 맞춰 보기 쉽게)
+      const cab = new T.Mesh(roundedBoxGeo(0.66, 0.2, 0.52, 0.03, 2), mat(0x8d96a3, { roughness: 0.6 }));
+      cab.position.y = 0.1;
+      g.add(cab);
+      [0.055, 0.145].forEach((y) => {
+        const drawer = new T.Mesh(roundedBoxGeo(0.58, 0.075, 0.03, 0.014, 2), mat(0xbcc4cf, { roughness: 0.5 }));
+        drawer.position.set(0, y, 0.255);
+        g.add(drawer);
+        const handle = new T.Mesh(roundedBoxGeo(0.2, 0.014, 0.02, 0.007, 2), mat(0x8b95a3, { metalness: 0.55, roughness: 0.4 }));
+        handle.position.set(0, y + 0.008, 0.275);
+        g.add(handle);
+      });
+      const lip = new T.Mesh(roundedBoxGeo(0.7, 0.02, 0.55, 0.008, 2), mat(0x4d545e, { roughness: 0.5 }));
+      lip.position.y = 0.205;
+      g.add(lip);
+
+      const body = new T.Mesh(roundedBoxGeo(0.78, 0.36, 0.56, 0.07, 3), mat(0xe9edf3, { roughness: 0.45 }));
+      body.position.y = 0.4;
       g.add(body);
-      const lid = new T.Mesh(roundedBoxGeo(0.74, 0.1, 0.5, 0.04, 2), mat(0xdfe4ec, { roughness: 0.45 }));
-      lid.position.y = 0.41;
+      const lid = new T.Mesh(roundedBoxGeo(0.74, 0.1, 0.5, 0.04, 2), mat(0xdfe4ec, { roughness: 0.4 }));
+      lid.position.y = 0.61;
       g.add(lid);
+      const glassBed = new T.Mesh(new T.PlaneGeometry(0.6, 0.38), new T.MeshStandardMaterial({ color: 0xcfe0e8, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.55 }));
+      glassBed.rotation.x = -Math.PI / 2;
+      glassBed.position.y = 0.655;
+      g.add(glassBed);
       const tray = new T.Mesh(roundedBoxGeo(0.5, 0.07, 0.26, 0.03, 2), mat(0xcfd6e0, { roughness: 0.5 }));
-      tray.position.set(0, 0.16, 0.38);
+      tray.position.set(0, 0.31, 0.36);
       tray.rotation.x = 0.22;
       g.add(tray);
       const sheet = new T.Mesh(new T.PlaneGeometry(0.36, 0.22), mat(0xffffff, { roughness: 0.95, side: T.DoubleSide }));
-      sheet.position.set(0, 0.2, 0.36);
+      sheet.position.set(0, 0.35, 0.35);
       sheet.rotation.x = -1.2;
       g.add(sheet);
       const slot = new T.Mesh(roundedBoxGeo(0.42, 0.028, 0.02, 0.01, 2), mat(0x8f98a6, { roughness: 0.6 }));
-      slot.position.set(0, 0.31, 0.283);
+      slot.position.set(0, 0.5, 0.283);
       g.add(slot);
       const panel = new T.Mesh(roundedBoxGeo(0.2, 0.05, 0.03, 0.014, 2), mat(0x6f7b8c, { roughness: 0.55 }));
-      panel.position.set(-0.24, 0.41, 0.16);
+      panel.position.set(-0.24, 0.61, 0.16);
       g.add(panel);
+      // 앞면 급지 카세트
+      const cassette = new T.Mesh(roundedBoxGeo(0.56, 0.1, 0.06, 0.02, 2), mat(0xd2d8e1, { roughness: 0.55 }));
+      cassette.position.set(0, 0.245, 0.28);
+      g.add(cassette);
+      // 앞면 어두운 띠 + 조작 디스플레이
+      const band = new T.Mesh(roundedBoxGeo(0.52, 0.055, 0.012, 0.006, 2), mat(0x3b4250, { roughness: 0.55 }));
+      band.position.set(0, 0.35, 0.288);
+      g.add(band);
+      const display = new T.Mesh(
+        roundedBoxGeo(0.17, 0.06, 0.012, 0.005, 2),
+        new T.MeshStandardMaterial({ color: 0x1d3b33, emissive: 0x4fe0a8, emissiveIntensity: 0.5, roughness: 0.4 })
+      );
+      display.position.set(0.21, 0.52, 0.288);
+      g.add(display);
       addShadow(g);
       return {
         id: 'printer',
         name: '복합기',
         group: g,
+        body,
+        lid,
+        tray,
+        sheet,
+        glassBed,
+        slot,
+        panel,
+        cassette,
+        cab,
+        loose: [],
         wobble: 0,
         hits: 0,
-        bounds: { xMin: -0.36, xMax: 0.36, yMin: 0.04, yMax: 0.46 },
-        tagY: 0.34,
+        bounds: { xMin: -0.37, xMax: 0.37, yMin: 0.24, yMax: 0.68 },
+        tagY: 0.56,
         palette: [0xe9edf3, 0xcfd6e0, 0xffffff, 0x9aa4b2],
         material: 'plastic',
       };
@@ -1491,6 +1540,10 @@ window.Scene3D = (function () {
       const stand = new T.Mesh(roundedBoxGeo(0.44, 0.05, 0.28, 0.02, 2), mat(0xd4b48c, { roughness: 0.8 }));
       stand.position.y = 0.025;
       g.add(stand);
+      // 받침대 목
+      const neck = new T.Mesh(new T.CylinderGeometry(0.045, 0.06, 0.12, 14), mat(0xb9925f, { roughness: 0.8 }));
+      neck.position.set(0, 0.1, 0.02);
+      g.add(neck);
       const phone = new T.Group();
       phone.position.set(0, 0.46, 0.02);
       phone.rotation.x = -0.15;
@@ -1505,12 +1558,34 @@ window.Scene3D = (function () {
       const notch = new T.Mesh(roundedBoxGeo(0.1, 0.022, 0.01, 0.01, 2), mat(0x151922));
       notch.position.set(0, 0.325, 0.028);
       phone.add(notch);
+      // 뒷면 카메라 범프
+      const bump = new T.Mesh(roundedBoxGeo(0.15, 0.15, 0.03, 0.02, 2), mat(0x252b36, { roughness: 0.4, metalness: 0.45 }));
+      bump.position.set(-0.08, 0.26, -0.035);
+      phone.add(bump);
+      [-0.035, 0.035].forEach((dx) => {
+        const lens = new T.Mesh(new T.CylinderGeometry(0.032, 0.032, 0.012, 16), mat(0x0d1118, { roughness: 0.25, metalness: 0.6 }));
+        lens.rotation.x = Math.PI / 2;
+        lens.position.set(-0.08 + dx, 0.275, -0.052);
+        phone.add(lens);
+      });
+      // 화면 균열 데칼 그룹
+      const crackGroup = new T.Group();
+      crackGroup.position.z = 0.029;
+      phone.add(crackGroup);
       g.add(phone);
       addShadow(g);
       return {
         id: 'phone',
         name: '폰',
         group: g,
+        body: phone,
+        shell,
+        scr,
+        notch,
+        bump,
+        crackGroup,
+        cracks: [],
+        loose: [],
         wobble: 0,
         hits: 0,
         bounds: { xMin: -0.16, xMax: 0.16, yMin: 0.14, yMax: 0.82 },
@@ -1737,6 +1812,11 @@ window.Scene3D = (function () {
         swing,
         bagBody,
         bagBase,
+        leather,
+        rubber,
+        chainMat,
+        capParts: [cap, capRing, collar, collarRing],
+        loose: [],
         dents: [],
         pend: { a: 0, v: 0, b: 0, vb: 0 },
         wobble: 0,
@@ -1951,6 +2031,8 @@ window.Scene3D = (function () {
 
     const planeGeo = new T.PlaneGeometry(1, 1);
     const boxGeo = new T.BoxGeometry(1, 1, 1);
+    const crumbGeo = new T.SphereGeometry(1, 7, 5);
+    const chipGeo = new T.TetrahedronGeometry(1, 0);
     const matCache = new Map();
     function cached(key, make) {
       let m = matCache.get(key);
@@ -2258,6 +2340,261 @@ window.Scene3D = (function () {
       addFx({ obj: sp, life: life || 0.18, age: 0, type: 'flash' });
     }
 
+    /* ── 연기 (동그라미 파편 대신 쓰는 부드러운 검뎅이) ── */
+    function smoke(pos, n, color, size, life) {
+      for (let i = 0; i < n; i++) {
+        const m = new T.SpriteMaterial({
+          map: dotTex,
+          color: color || 0x6d7178,
+          transparent: true,
+          opacity: 0.5,
+          depthWrite: false,
+          blending: T.NormalBlending,
+        });
+        const s = new T.Sprite(m);
+        s.position.copy(pos);
+        s.position.x += rand(-0.1, 0.1);
+        s.position.y += rand(-0.08, 0.1);
+        s.scale.setScalar(rand(size || 0.1, (size || 0.1) * 2.1));
+        addFx({
+          obj: s,
+          vel: new T.Vector3(rand(-0.22, 0.22), rand(0.16, 0.55), rand(-0.1, 0.35)),
+          life: rand((life || 1.1) * 0.7, (life || 1.1) * 1.35),
+          age: 0,
+          grow: rand(0.16, 0.42),
+          type: 'smoke',
+        });
+      }
+    }
+
+    /* ── 복합기 속 A4 용지: 결재/보고서가 적힌 종이 뭉치 ── */
+    let paperMatsCache = null;
+    function paperMats() {
+      if (paperMatsCache) return paperMatsCache;
+      paperMatsCache = ['결재', '보고서', '예산안'].map((label, idx) => {
+        const { c, g } = canvas2d(420, 594);
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, 420, 594);
+        g.fillStyle = idx === 1 ? '#1b3a6b' : '#23262c';
+        g.font = `800 32px ${KFONT}`;
+        g.textAlign = 'left';
+        g.fillText(label, 40, 72);
+        g.fillStyle = '#b8c2cf';
+        g.fillRect(40, 92, 250, 3);
+        for (let i = 0; i < 15; i++) {
+          g.fillStyle = i % 5 === 0 ? '#c9d3de' : '#dfe6ee';
+          g.fillRect(40, 130 + i * 27, rand(150, 330), 7);
+        }
+        // 결재 사각 도장
+        g.strokeStyle = idx === 2 ? '#d0574d' : '#8fa0b4';
+        g.lineWidth = 4;
+        g.strokeRect(292, 44, 92, 40);
+        g.fillStyle = idx === 2 ? '#d0574d' : '#8fa0b4';
+        g.font = `700 22px ${KFONT}`;
+        g.textAlign = 'center';
+        g.fillText('결재', 338, 74);
+        g.strokeStyle = '#e2e8f0';
+        g.lineWidth = 2;
+        g.strokeRect(1, 1, 418, 592);
+        const tex = texFrom(c);
+        tex.userData.shared = true;
+        const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.94, metalness: 0, side: T.DoubleSide });
+        m.userData.shared = true;
+        return m;
+      });
+      return paperMatsCache;
+    }
+
+    function paperBurst(pos, n, spread) {
+      const mats = paperMats();
+      const sd = spread || 0.18;
+      for (let i = 0; i < n; i++) {
+        const mesh = new T.Mesh(planeGeo, pick(mats));
+        mesh.scale.set(0.21 * rand(0.88, 1.04), 0.297 * rand(0.88, 1.04), 1);
+        mesh.position.set(pos.x + rand(-sd, sd), pos.y + rand(-sd * 0.7, sd), pos.z + rand(-sd * 0.5, sd));
+        mesh.rotation.set(rand(-0.6, 0.6), rand(-0.6, 0.6), rand(-0.6, 0.6));
+        addFx({
+          obj: mesh,
+          vel: new T.Vector3(rand(-1.5, 1.5), rand(0.9, 3.1), rand(-0.2, 2.2)),
+          rot: new T.Vector3(rand(-6, 6), rand(-6, 6), rand(-6, 6)),
+          grav: -1.85,
+          life: rand(2.8, 4.8),
+          age: 0,
+          type: 'flap',
+          bounce: 0.12,
+        });
+      }
+    }
+
+    /* ── 도자기 조각: 접시 곡면을 그대로 잘라낸 파편 ── */
+    const CERAMIC_COLS = [0xfffdf6, 0xf4f0e6, 0x9fc8e8, 0x7cb0d8, 0xe7f0f8, 0xd9d2c4, 0xbfd9ea];
+    function ceramicShards(pos, profile, n, power, sizeScale) {
+      if (!profile || !profile.length) return;
+      for (let i = 0; i < n; i++) {
+        const start = rand(0, Math.PI * 2);
+        const span = rand(0.4, 1.2);
+        const geo = new T.LatheGeometry(profile, 4, start, span);
+        const col = pick(CERAMIC_COLS);
+        const m = cached('cer' + col, () =>
+          new T.MeshStandardMaterial({ color: col, roughness: 0.2, metalness: 0.04, envMapIntensity: 1.5, side: T.DoubleSide })
+        );
+        const mesh = new T.Mesh(geo, m);
+        mesh.castShadow = true;
+        // 파편 폭이 일정하게 보이도록 스팬에 반비례해 크기를 잡는다
+        const wantW = rand(0.06, 0.15) * (sizeScale || 1) * (power ? 1.08 : 1);
+        mesh.scale.setScalar(clamp(wantW / (0.33 * span), 0.12, 0.75));
+        mesh.position.set(pos.x + rand(-0.13, 0.13), pos.y + rand(-0.17, 0.13), pos.z + rand(-0.07, 0.09));
+        mesh.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+        const a = rand(0, Math.PI * 2);
+        addFx({
+          obj: mesh,
+          vel: new T.Vector3(Math.cos(a) * rand(0.5, 2.2), rand(0.5, 2.7), rand(-0.2, 1.5)),
+          rot: new T.Vector3(rand(-10, 10), rand(-10, 10), rand(-10, 10)),
+          grav: -8.6,
+          life: rand(2.2, 4.2),
+          age: 0,
+          type: 'shard',
+          bounce: 0.36,
+        });
+      }
+    }
+
+    /* ── 잘게 부서진 알갱이: 스펀지·모래·토너·플라스틱 부스러기 ── */
+    function crumbs(pos, n, colors, size, spread, power) {
+      const sd = spread || 0.14;
+      for (let i = 0; i < n; i++) {
+        const col = pick(colors);
+        const m = cached('crumb' + col, () => mat(col, { roughness: 0.92 }));
+        const mesh = new T.Mesh(crumbGeo, m);
+        mesh.scale.setScalar(rand(size * 0.5, size) * (power ? 1.15 : 1));
+        mesh.position.set(pos.x + rand(-sd, sd), pos.y + rand(-sd, sd), pos.z + rand(-sd * 0.6, sd * 0.9));
+        const a = rand(0, Math.PI * 2);
+        addFx({
+          obj: mesh,
+          vel: new T.Vector3(Math.cos(a) * rand(0.4, 1.9), rand(0.6, 2.6), rand(0.1, 1.4)),
+          rot: new T.Vector3(rand(-9, 9), rand(-9, 9), rand(-9, 9)),
+          grav: -8.2,
+          life: rand(1.9, 3.4),
+          age: 0,
+          type: 'frag',
+          bounce: 0.3,
+        });
+      }
+    }
+
+    /* ── 판유리 폭발: 좁은 사각 패널을 따라 터지는 유리 파편 ── */
+    function paneBurst(center, w, h, colors, n) {
+      for (let i = 0; i < n; i++) {
+        const col = pick(colors);
+        const m = cached('shard' + col, () =>
+          new T.MeshStandardMaterial({
+            color: col,
+            transparent: true,
+            opacity: 0.92,
+            roughness: 0.06,
+            metalness: 0.3,
+            emissive: 0xbfeaff,
+            emissiveIntensity: 0.3,
+            envMapIntensity: 2.6,
+            side: T.DoubleSide,
+            depthWrite: false,
+          })
+        );
+        const mesh = new T.Mesh(i % 2 ? shardGeoB : shardGeo, m);
+        const ox = rand(-w / 2, w / 2);
+        const oy = rand(-h / 2, h / 2);
+        mesh.scale.setScalar(rand(0.35, 1.15));
+        mesh.position.set(center.x + ox, center.y + oy, center.z + rand(0, 0.03));
+        addFx({
+          obj: mesh,
+          vel: new T.Vector3(ox * 2.4 + rand(-0.5, 0.5), oy * 1.6 + rand(-0.4, 0.9), rand(0.5, 2.6)),
+          rot: new T.Vector3(rand(-14, 14), rand(-14, 14), rand(-14, 14)),
+          grav: -8.6,
+          life: rand(1.9, 3.6),
+          age: 0,
+          type: 'shard',
+          bounce: 0.34,
+        });
+      }
+    }
+
+    /* ── 샌드백에서 뜯겨 나간 가죽 조각 ── */
+    const PATCH_PROFILE = [
+      new T.Vector2(0.19, -0.11),
+      new T.Vector2(0.243, -0.045),
+      new T.Vector2(0.258, 0.02),
+      new T.Vector2(0.232, 0.095),
+    ];
+    function leatherPatches(pos, n, power) {
+      const cols = [0x9c241b, 0x7d1a13, 0xb8322a, 0xc2432e];
+      for (let i = 0; i < n; i++) {
+        const start = rand(0, Math.PI * 2);
+        const geo = new T.LatheGeometry(PATCH_PROFILE, 3, start, rand(0.4, 1.3));
+        const col = pick(cols);
+        const m = cached('patch' + col, () =>
+          new T.MeshStandardMaterial({ color: col, roughness: 0.62, metalness: 0.02, side: T.DoubleSide })
+        );
+        const mesh = new T.Mesh(geo, m);
+        mesh.scale.setScalar(rand(0.45, 0.95) * (power ? 1.06 : 1));
+        mesh.position.set(pos.x + rand(-0.16, 0.16), pos.y + rand(-0.2, 0.16), pos.z + rand(-0.06, 0.1));
+        mesh.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+        const a = rand(0, Math.PI * 2);
+        addFx({
+          obj: mesh,
+          vel: new T.Vector3(Math.cos(a) * rand(0.6, 2.3), rand(0.4, 2.4), rand(0, 1.5)),
+          rot: new T.Vector3(rand(-9, 9), rand(-9, 9), rand(-9, 9)),
+          grav: -8.8,
+          life: rand(2.2, 4.0),
+          age: 0,
+          type: 'shard',
+          bounce: 0.3,
+        });
+      }
+    }
+
+    /* ── 대상 그룹 안에서 실제로 떨어져 나가는 부품(뚜껑·트레이·상판) ── */
+    function looseAdd(t, obj, opt) {
+      if (!obj) return;
+      if (!t.loose) t.loose = [];
+      t.loose.push({
+        obj,
+        vel: (opt && opt.vel) || new T.Vector3(0, 0, 0),
+        spin: (opt && opt.spin) || new T.Vector3(0, 0, 0),
+        grav: opt && opt.grav != null ? opt.grav : -11,
+        floor: opt && opt.floor != null ? opt.floor : 0.035,
+        bounce: opt && opt.bounce != null ? opt.bounce : 0.26,
+        drag: opt && opt.drag != null ? opt.drag : 0.25,
+        rest: 0,
+      });
+    }
+
+    function updateLoose(t, dt) {
+      const list = t.loose;
+      if (!list || !list.length) return;
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        if (p.rest > 0.6) continue;
+        p.vel.y += p.grav * dt;
+        p.vel.x *= 1 - p.drag * dt;
+        p.vel.z *= 1 - p.drag * dt;
+        p.obj.position.addScaledVector(p.vel, dt);
+        p.obj.rotation.x += p.spin.x * dt;
+        p.obj.rotation.y += p.spin.y * dt;
+        p.obj.rotation.z += p.spin.z * dt;
+        if (p.obj.position.y < p.floor) {
+          p.obj.position.y = p.floor;
+          p.vel.y = Math.abs(p.vel.y) * p.bounce;
+          p.vel.x *= 0.6;
+          p.vel.z *= 0.6;
+          p.spin.multiplyScalar(0.42);
+          if (Math.abs(p.vel.y) < 0.34) {
+            p.vel.y = 0;
+            p.rest += dt;
+          }
+        }
+      }
+    }
+
     function updateFx(dt) {
       for (let i = fx.length - 1; i >= 0; i--) {
         const f = fx[i];
@@ -2272,7 +2609,7 @@ window.Scene3D = (function () {
               m.dispose();
             });
           }
-          if (f.obj.geometry && f.obj.geometry !== shardGeo && f.obj.geometry !== shardGeoB && f.obj.geometry !== planeGeo && f.obj.geometry !== boxGeo) f.obj.geometry.dispose();
+          if (!f.keep && f.obj.geometry && f.obj.geometry !== shardGeo && f.obj.geometry !== shardGeoB && f.obj.geometry !== planeGeo && f.obj.geometry !== boxGeo && f.obj.geometry !== crumbGeo && f.obj.geometry !== chipGeo) f.obj.geometry.dispose();
           fx.splice(i, 1);
           continue;
         }
@@ -2306,6 +2643,9 @@ window.Scene3D = (function () {
         } else if (f.type === 'dust') {
           f.obj.material.opacity = 0.9 * (1 - k) * (1 - k * 0.4);
           f.obj.scale.setScalar(f.obj.scale.x + f.grow * dt);
+        } else if (f.type === 'smoke') {
+          f.obj.material.opacity = 0.42 * (1 - k) * (1 - k * 0.55);
+          f.obj.scale.setScalar(f.obj.scale.x + f.grow * dt);
         } else if (f.type === 'arc') {
           f.obj.material.opacity = Math.random() > 0.4 ? 1 - k : 0.15;
         } else if (f.type === 'flash') {
@@ -2314,7 +2654,7 @@ window.Scene3D = (function () {
         } else if (f.type === 'spark') {
           f.obj.material.opacity = Math.max(0, 1 - k * 1.4);
           f.obj.scale.multiplyScalar(1 - dt * 0.8);
-        } else if (f.type === 'shard' || f.type === 'flap' || f.type === 'frag') {
+        } else if (f.type === 'shard' || f.type === 'flap' || f.type === 'frag' || f.type === 'prop') {
           if (k > 0.78) f.obj.scale.multiplyScalar(Math.max(0, 1 - dt * 3.2));
         }
       }
@@ -2515,25 +2855,40 @@ window.Scene3D = (function () {
 
     function buildGolf() {
       const g = new T.Group();
-      const shaft = new T.Mesh(new T.CylinderGeometry(0.011, 0.017, 1.0, 12), mat(0xc6cedb, { metalness: 0.88, roughness: 0.2 }));
-      shaft.position.y = 0.55;
-      g.add(shaft);
-      const grip = new T.Mesh(new T.CylinderGeometry(0.024, 0.02, 0.28, 14), mat(0x23262c, { roughness: 0.86 }));
-      grip.position.y = 0.92;
+      const steel = mat(0xc6cedb, { metalness: 0.9, roughness: 0.18, envMapIntensity: 1.6 });
+      const rubber = mat(0x1f2228, { roughness: 0.92 });
+
+      /* 그립은 손이 잡는 아래쪽 (y 0 ~ 0.30) */
+      const butt = new T.Mesh(new T.CylinderGeometry(0.03, 0.028, 0.03, 16), mat(0x111318, { roughness: 0.8 }));
+      butt.position.y = 0.015;
+      g.add(butt);
+      const grip = new T.Mesh(new T.CylinderGeometry(0.028, 0.023, 0.3, 16), rubber);
+      grip.position.y = 0.16;
       g.add(grip);
-      for (let i = 0; i < 6; i++) {
-        const wrap = new T.Mesh(new T.TorusGeometry(0.024, 0.0025, 5, 14), mat(0x3a3f48, { roughness: 0.9 }));
+      for (let i = 0; i < 7; i++) {
+        const wrap = new T.Mesh(new T.TorusGeometry(0.0285, 0.0035, 6, 16), mat(0x353b45, { roughness: 0.95 }));
         wrap.rotation.x = Math.PI / 2;
-        wrap.position.y = 0.82 + i * 0.038;
+        wrap.position.y = 0.045 + i * 0.036;
         g.add(wrap);
       }
-      const ferrule = new T.Mesh(new T.CylinderGeometry(0.019, 0.023, 0.05, 12), mat(0x1a1c21, { roughness: 0.7 }));
-      ferrule.position.y = 0.06;
+      const ring = new T.Mesh(new T.TorusGeometry(0.0275, 0.005, 6, 18), mat(0xf2b544, { roughness: 0.45, metalness: 0.35 }));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.305;
+      g.add(ring);
+
+      /* 샤프트는 그립 위에서 헤드까지 이어진다 */
+      const shaft = new T.Mesh(new T.CylinderGeometry(0.0095, 0.0145, 0.64, 12), steel);
+      shaft.position.y = 0.625;
+      g.add(shaft);
+      /* 페룰(호즐) */
+      const ferrule = new T.Mesh(new T.CylinderGeometry(0.016, 0.019, 0.05, 12), mat(0x1a1c21, { roughness: 0.6 }));
+      ferrule.position.y = 0.955;
       g.add(ferrule);
-      // 드라이버 헤드
+
+      /* 드라이버 헤드는 반대쪽 끝(타격단) */
       const head = new T.Group();
-      head.position.set(0, 0.02, 0.035);
-      head.rotation.z = -0.22;
+      head.position.set(0.05, 1.0, -0.01);
+      head.rotation.set(0.05, 0, 0.06);
       const crownMat = mat(0x24395e, { metalness: 0.72, roughness: 0.22, envMapIntensity: 1.6 });
       const crown = new T.Mesh(new T.SphereGeometry(0.085, 22, 16), crownMat);
       crown.scale.set(1.62, 0.82, 1.2);
@@ -2541,12 +2896,12 @@ window.Scene3D = (function () {
       const sole = new T.Mesh(roundedBoxGeo(0.24, 0.03, 0.13, 0.014, 2), mat(0xa8b2c0, { metalness: 0.9, roughness: 0.28 }));
       sole.position.set(0.01, -0.052, 0.006);
       head.add(sole);
-      const face = new T.Mesh(new T.PlaneGeometry(0.19, 0.1), mat(0xe6ecf5, { metalness: 0.95, roughness: 0.12 }));
-      face.position.set(0.01, 0.005, 0.105);
-      face.rotation.y = 0.16;
+      const face = new T.Mesh(roundedBoxGeo(0.185, 0.085, 0.022, 0.012, 2), mat(0xd7dee8, { metalness: 0.92, roughness: 0.16 }));
+      face.position.set(0.01, -0.002, 0.098);
+      face.rotation.y = 0.1;
       head.add(face);
-      const stripe = new T.Mesh(roundedBoxGeo(0.2, 0.012, 0.02, 0.006, 2), mat(0xf2f5fa, { roughness: 0.4 }));
-      stripe.position.set(0.01, 0.055, 0.02);
+      const stripe = new T.Mesh(roundedBoxGeo(0.16, 0.014, 0.03, 0.007, 2), mat(0xf2f5fa, { roughness: 0.4 }));
+      stripe.position.set(0.01, 0.05, 0.03);
       head.add(stripe);
       g.add(head);
       return g;
@@ -2559,7 +2914,7 @@ window.Scene3D = (function () {
       hammer: { pos: [0, 0.02, -0.04], rot: [-0.34, -0.01, -0.3], scale: 0.82 },
       glove: { pos: [0, 0.0, 0.02], rot: [-0.15, 0, 0], scale: 1 },
       pan: { pos: [0, 0.02, -0.04], rot: [-0.46, 0.02, -0.38], scale: 0.86 },
-      golf: { pos: [0, 0.0, -0.02], rot: [-0.42, -0.04, -0.36], scale: 0.8 },
+      golf: { pos: [0, 0.02, -0.03], rot: [-0.3, -0.05, -0.2], scale: 0.8 },
     };
     const WEAPON_BUILD = { bat: buildBat, hammer: buildHammer, glove: buildGlove, pan: buildPan, golf: buildGolf };
 
@@ -2995,6 +3350,133 @@ window.Scene3D = (function () {
       if (power) dust(point, normal, 14, true);
     }
 
+    /* 접시탑: 맞은 자리에서 도자기 조각이 튀고, 윗접시부터 한 장씩 떨어져 나간다 */
+    function hitPlates(t, point, local, normal, power) {
+      ceramicShards(point, t.profile, power ? 6 : 4, power, 0.95);
+      crumbs(point, power ? 5 : 3, [0xfffdf6, 0xf1ece1, 0x9fc8e8], 0.014, 0.09, power);
+      smoke(point, power ? 4 : 2, 0xf6f1e6, 0.05, 0.42);
+      t.wobble = Math.max(t.wobble, power ? 1.5 : 0.9);
+      const knock = power ? 2 : Math.random() < 0.7 ? 1 : 0;
+      for (let i = 0; i < knock; i++) knockPlate(t);
+    }
+
+    function knockPlate(t) {
+      if (!t.plates || t.plates.length <= 1) return;
+      const p = t.plates.pop();
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      looseAdd(t, p, {
+        vel: new T.Vector3(dir * rand(0.45, 1.5), rand(0.25, 1.1), rand(0.2, 0.9)),
+        spin: new T.Vector3(rand(-7, 7), rand(-4, 4), rand(-9, 9)),
+        floor: 0.055,
+        bounce: 0.34,
+        grav: -9,
+      });
+    }
+
+    /* 복합기: 스캐너 뚜껑이 들썩이고, 안에서 종이가 한 장씩 삐져나온다 */
+    function hitPrinter(t, point, local, normal, power) {
+      sparks(point, power ? 12 : 6, 0xbfe4ff, power);
+      if (Math.random() < 0.5) sparkArc(point, normal, 0xbfe4ff);
+      crumbs(point, power ? 7 : 4, [0xe9edf3, 0xcfd6e0, 0x9aa4b2], 0.022, 0.11, power);
+      smoke(point, power ? 4 : 2, 0x9aa0a8, 0.055, 0.5);
+      if (t.lid) {
+        t.lid.rotation.z = rand(-0.05, 0.05);
+        t.lid.position.y = 0.61 + (power ? 0.03 : 0.012);
+      }
+      if (Math.random() < 0.55) paperBurst(new T.Vector3(0, 0.42, 0.18), power ? 3 : 1, 0.08);
+      t.wobble = Math.max(t.wobble, power ? 1.15 : 0.6);
+    }
+
+    /* 폰: 화면에 거미줄 균열이 번지고 유리 가루가 튄다 */
+    function addPhoneCrack(t, local, power) {
+      if (!t.crackGroup) return;
+      const mesh = new T.Mesh(planeGeo, pick(crackMats));
+      const size = (power ? 0.42 : 0.27) * rand(0.85, 1.2);
+      mesh.scale.set(size, size * 1.05, 1);
+      const bx = t.body ? t.body.position.x : 0;
+      const by = t.body ? t.body.position.y : 0.46;
+      mesh.position.set(
+        clamp(local.x - bx, -0.12, 0.12),
+        clamp(local.y - by, -0.25, 0.25),
+        0.0012 + (t.cracks.length % 5) * 0.001
+      );
+      mesh.rotation.z = rand(0, Math.PI * 2);
+      t.crackGroup.add(mesh);
+      t.cracks.push(mesh);
+      if (t.cracks.length > 9) {
+        const old = t.cracks.shift();
+        t.crackGroup.remove(old);
+      }
+    }
+
+    function hitPhone(t, point, local, normal, power) {
+      addPhoneCrack(t, local, power);
+      glassDust(point, normal, power ? 12 : 6, power);
+      sparks(point, power ? 10 : 5, 0xdff6ff, power);
+      if (power) flash(point, 0xffffff, 0.28, 0.09);
+      t.wobble = Math.max(t.wobble, power ? 1.15 : 0.6);
+    }
+
+    /* 복합기 내부 기어·롤러 */
+    function gearPiece(pos) {
+      let mesh;
+      if (Math.random() < 0.5) {
+        const r = rand(0.025, 0.05);
+        mesh = new T.Mesh(
+          new T.CylinderGeometry(r, r, 0.014, 12),
+          cached('gear', () => mat(0x6b7079, { metalness: 0.62, roughness: 0.38 }))
+        );
+      } else {
+        const r = rand(0.012, 0.02);
+        mesh = new T.Mesh(
+          new T.CylinderGeometry(r, r, rand(0.06, 0.12), 10),
+          cached('roller', () => mat(0x2b2d33, { roughness: 0.72 }))
+        );
+      }
+      mesh.position.copy(pos);
+      addFx({
+        obj: mesh,
+        vel: new T.Vector3(rand(-1.3, 1.3), rand(0.8, 2.4), rand(0.2, 1.5)),
+        rot: new T.Vector3(rand(-12, 12), rand(-12, 12), rand(-12, 12)),
+        grav: -9,
+        life: rand(2.2, 3.6),
+        age: 0,
+        type: 'frag',
+        bounce: 0.3,
+      });
+    }
+
+    /* 폰 속 부품: 배터리·기판·카메라·프레임이 터져 나온다 */
+    function phoneParts(center) {
+      const throwIt = (mesh, up) => {
+        mesh.position.copy(center).add(new T.Vector3(rand(-0.05, 0.05), rand(-0.12, 0.12), rand(-0.01, 0.03)));
+        addFx({
+          obj: mesh,
+          vel: new T.Vector3(rand(-1.2, 1.2), rand(0.7, up), rand(0.6, 1.9)),
+          rot: new T.Vector3(rand(-11, 11), rand(-11, 11), rand(-11, 11)),
+          grav: -9,
+          life: rand(2.0, 3.4),
+          age: 0,
+          type: 'frag',
+          bounce: 0.3,
+        });
+      };
+      const battery = new T.Mesh(roundedBoxGeo(0.22, 0.3, 0.035, 0.012, 2), cached('battery', () => mat(0x2a2e36, { roughness: 0.62 })));
+      throwIt(battery, 2.2);
+      const pcb = new T.Mesh(roundedBoxGeo(0.26, 0.32, 0.012, 0.005, 2), cached('pcb', () => mat(0x2f7d52, { roughness: 0.55, metalness: 0.25 })));
+      throwIt(pcb, 2.6);
+      const cam = new T.Mesh(roundedBoxGeo(0.14, 0.14, 0.03, 0.02, 2), cached('camMod', () => mat(0x22262e, { metalness: 0.5, roughness: 0.35 })));
+      throwIt(cam, 2.0);
+      for (let i = 0; i < 3; i++) {
+        const bar = new T.Mesh(
+          roundedBoxGeo(0.018, rand(0.2, 0.38), 0.018, 0.007, 2),
+          cached('phoneBar', () => mat(0x4a505c, { metalness: 0.7, roughness: 0.3 }))
+        );
+        throwIt(bar, 2.4);
+      }
+      crumbs(center, 10, [0x1f232b, 0xb9c2cc, 0xd8b64a], 0.014, 0.1, true);
+    }
+
     function hit(o) {
       const t = S.target;
       if (!t) return;
@@ -3013,6 +3495,18 @@ window.Scene3D = (function () {
       }
       if (t.id === 'sandbag') {
         hitSandbag(t, point, local, normal, power);
+        return;
+      }
+      if (t.id === 'plates') {
+        hitPlates(t, point, local, normal, power);
+        return;
+      }
+      if (t.id === 'printer') {
+        hitPrinter(t, point, local, normal, power);
+        return;
+      }
+      if (t.id === 'phone') {
+        hitPhone(t, point, local, normal, power);
         return;
       }
 
@@ -3045,13 +3539,52 @@ window.Scene3D = (function () {
       }
     }
 
+    /* 찢긴 샌드백: 시커먼 속과 뜯긴 가죽 플랩, 옆구리 찢어진 자국 */
+    function addBagRip(t, bag) {
+      const hole = new T.Mesh(
+        new T.CircleGeometry(0.235, 24),
+        cached('bagHole', () => new T.MeshStandardMaterial({ color: 0x2b1a16, roughness: 0.95, side: T.DoubleSide }))
+      );
+      hole.rotation.x = -Math.PI / 2;
+      hole.position.set(0, 0.632, 0);
+      bag.add(hole);
+      // 옆구리가 길게 찢어진 자국
+      const gash = new T.Mesh(
+        new T.CircleGeometry(0.19, 18),
+        cached('bagHole', () => new T.MeshStandardMaterial({ color: 0x2b1a16, roughness: 0.95, side: T.DoubleSide }))
+      );
+      gash.scale.set(1.35, 0.72, 1);
+      gash.position.set(0.02, -0.12, 0.252);
+      gash.rotation.z = 0.32;
+      bag.add(gash);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const geo = new T.LatheGeometry(PATCH_PROFILE, 2, a, 0.55);
+        const flap = new T.Mesh(geo, t.leather);
+        flap.position.set(0, 0.6, 0);
+        flap.scale.set(0.78, 0.95, 0.78);
+        flap.rotation.set(0.3 + rand(-0.3, 0.3), 0, rand(-0.3, 0.3));
+        bag.add(flap);
+      }
+      for (let i = 0; i < 5; i++) {
+        const geo = new T.LatheGeometry(PATCH_PROFILE, 2, rand(0, 3), rand(0.35, 0.7));
+        const flap = new T.Mesh(geo, t.leather);
+        flap.position.set(rand(-0.1, 0.12), -0.12 + rand(-0.12, 0.12), 0.24);
+        flap.scale.set(0.5, 0.6, 0.5);
+        flap.rotation.set(rand(-1.1, -0.5), rand(-0.4, 0.4), rand(-0.8, 0.8));
+        bag.add(flap);
+      }
+    }
+
     function knockout(dir) {
       const t = S.target;
       if (!t || t.id !== 'dummy') return;
       t.ko = { t0: performance.now(), dir: dir || 1 };
       const p = new T.Vector3(0, 1.0, 0.2);
-      confetti(p, 22);
-      puff(p, 10, 0xfff0cc, 0.2, 0.2, 0.6);
+      confetti(p, 20);
+      // 발치에서 먼지가 풀썩 (둥근 물방울 대신)
+      dust(new T.Vector3(0, 0.16, 0.16), ZAXIS, 22, true);
+      smoke(new T.Vector3(0, 0.2, 0.14), 5, 0xd9cbb4, 0.07, 0.75);
     }
 
     function breakTarget(o) {
@@ -3090,26 +3623,146 @@ window.Scene3D = (function () {
         t.wobble = 1.5;
         t.broken = true;
       } else if (id === 'sandbag') {
-        const c = new T.Vector3(0, 1.05, 0.12);
-        flash(c, 0xfff0d8, 0.7, 0.18);
-        dust(c, ZAXIS, 46, true);
-        puff(c, 18, 0xd9c9ad, 0.34, 0.45, 1.1);
-        fragments(c, t.palette, 20);
-        ringWave(c, ZAXIS, 0xffe6bd, 0.6, 2);
-        t.swing.visible = false;
         t.broken = true;
+        const bag = t.bagBody;
+        t.group.updateMatrixWorld(true);
+        const wp = new T.Vector3();
+        bag.getWorldPosition(wp);
+        flash(wp, 0xfff0d8, 0.6, 0.16);
+        // 가죽이 찢어지며 내용물이 터져 나온다
+        leatherPatches(wp, 14, true);
+        crumbs(wp, 46, [0xf7f1e4, 0xefe3cc, 0xd9c49a], 0.036, 0.26, true);
+        crumbs(wp, 24, [0xcfb489, 0xb89b6e], 0.022, 0.3, true);
+        dust(wp, ZAXIS, 44, true);
+        smoke(wp, 10, 0xc3b096, 0.1, 1.3);
+        sparks(wp, 10, 0xffe6bd, false);
+        // 찢긴 자루가 바닥에 주저앉는다 (빈 사슬만 흔들린다)
+        if (t.capParts) t.capParts.forEach((m) => (m.visible = false));
+        if (bag.parent) bag.parent.remove(bag);
+        t.group.add(bag);
+        bag.position.copy(wp);
+        bag.scale.set(1.08, 0.7, 1.08);
+        addBagRip(t, bag);
+        looseAdd(t, bag, {
+          vel: new T.Vector3(rand(-0.35, -0.1), 0.22, 0.4),
+          spin: new T.Vector3(rand(1, 3), rand(-1, 1), rand(-2.4, -1.2)),
+          grav: -12,
+          floor: 0.45,
+          bounce: 0.1,
+          drag: 0.7,
+        });
+        if (t.pend) {
+          t.pend.v += 2.6;
+          t.pend.vb += 1.5;
+        }
+      } else if (id === 'plates') {
+        t.broken = true;
+        const c = new T.Vector3(0, 0.52, 0.14);
+        flash(c, 0xfff8e8, 0.5, 0.13);
+        // 남은 접시는 조각으로 부서지고, 몇 장은 통째로 날아가 바닥에 쌓인다
+        const remain = t.plates ? t.plates.splice(0) : [];
+        remain.forEach((p, i) => {
+          // 한 장만 그릇째로 툭 떨어지고, 나머지는 곡면 조각으로 부서진다
+          if (i === 0) {
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            looseAdd(t, p, {
+              vel: new T.Vector3(dir * rand(0.8, 1.4), rand(0.15, 0.45), rand(0.4, 0.9)),
+              spin: new T.Vector3(rand(-6, 6), rand(-4, 4), rand(-7, 7)),
+              floor: 0.05,
+              bounce: 0.34,
+              grav: -9.2,
+            });
+          } else {
+            p.visible = false;
+            ceramicShards(p.position, t.profile, 6, true, 1.0);
+          }
+        });
+        ceramicShards(new T.Vector3(0, 0.3, 0.2), t.profile, 18, true, 0.95);
+        crumbs(c, 22, [0xfffdf6, 0xf3eee3, 0x9fc8e8, 0xc9bfae], 0.016, 0.26, true);
+        smoke(c, 5, 0xf6f1e6, 0.055, 0.45);
+        sparks(c, 8, 0xfff2c8, false);
+      } else if (id === 'printer') {
+        t.broken = true;
+        const c = new T.Vector3(0, 0.42, 0.16);
+        flash(c, 0xdff0ff, 0.65, 0.15);
+        // 스캐너 뚜껑·급지 트레이·카세트가 뜯겨 날아간다
+        looseAdd(t, t.lid, {
+          vel: new T.Vector3(rand(-0.7, 0.7), rand(1.9, 2.8), rand(0.3, 1.0)),
+          spin: new T.Vector3(rand(-7, 7), rand(-6, 6), rand(-8, 8)),
+          floor: 0.07,
+          bounce: 0.3,
+        });
+        t.lid = null;
+        looseAdd(t, t.tray, {
+          vel: new T.Vector3(rand(-1.3, 1.3), rand(1.2, 2.0), rand(0.6, 1.5)),
+          spin: new T.Vector3(rand(-8, 8), rand(-5, 5), rand(-9, 9)),
+          floor: 0.06,
+          bounce: 0.28,
+        });
+        t.tray = null;
+        looseAdd(t, t.cassette, {
+          vel: new T.Vector3(rand(-1.0, 1.0), rand(0.9, 1.6), rand(0.7, 1.6)),
+          spin: new T.Vector3(rand(-8, 8), rand(-5, 5), rand(-9, 9)),
+          floor: 0.06,
+          bounce: 0.26,
+        });
+        t.cassette = null;
+        if (t.glassBed) t.glassBed.visible = false;
+        if (t.sheet) t.sheet.visible = false;
+        // A4 용지 수십 장이 펄럭이며 흩날린다
+        paperBurst(new T.Vector3(0, 0.44, 0.18), 28, 0.2);
+        // 토너 가루 검은 구운 + 파손된 부품
+        smoke(new T.Vector3(0, 0.4, 0.14), 15, 0x24262c, 0.09, 1.5);
+        crumbs(new T.Vector3(0, 0.38, 0.12), 24, [0x1a1b20, 0x2c2f36], 0.024, 0.2, true);
+        fragments(c, [0xe9edf3, 0xcfd6e0, 0x9aa4b2], 18);
+        for (let i = 0; i < 7; i++) gearPiece(new T.Vector3(rand(-0.28, 0.28), rand(0.32, 0.52), rand(-0.06, 0.32)));
+        sparks(c, 26, 0x9fd8ff, true);
+        sparks(c, 14, 0xffe27a, true);
+        for (let i = 0; i < 3; i++) sparkArc(c, ZAXIS, i % 2 ? 0xbfe4ff : 0xffe8a0);
+        // 남은 본체는 눌이고 기운 채 스탠드에 남는다
+        if (t.body) {
+          t.body.scale.set(1.05, 0.72, 1.02);
+          t.body.position.y = 0.34;
+          t.body.rotation.z = 0.08;
+        }
+        if (t.slot) t.slot.visible = false;
+        if (t.panel) t.panel.visible = false;
+        t.sag = { t0: performance.now() };
+        smoke(new T.Vector3(0, 0.48, 0.04), 5, 0x4a4d55, 0.1, 2.2);
+      } else if (id === 'phone') {
+        t.broken = true;
+        const c = new T.Vector3(0, 0.46, 0.06);
+        // 액정 정면이 산산조각
+        if (t.scr) t.scr.visible = false;
+        if (t.crackGroup) t.crackGroup.visible = false;
+        paneBurst(c, 0.31, 0.62, [0xffffff, 0xdff6ff, 0x9fd8ef, 0xbfeaff], 46);
+        glassDust(c, ZAXIS, 26, true);
+        flash(c, 0xe8fbff, 0.5, 0.12);
+        // 뒤판·배터리·기판이 터져 나온다
+        phoneParts(c);
+        sparks(c, 24, 0xbfe4ff, true);
+        sparkArc(c, ZAXIS, 0xbfe4ff);
+        smoke(c, 9, 0x30333a, 0.07, 1.5);
+        // 부러진 프레임은 스탠드에 남는다
+        if (t.shell) t.shell.material = cached('phoneFrame', () => mat(0x3a3f4a, { roughness: 0.55, metalness: 0.5 }));
+        if (t.notch) t.notch.visible = false;
+        if (t.body) {
+          t.body.rotation.z = 0.44;
+          t.body.rotation.x = 0.05;
+          t.body.position.set(0.05, 0.37, 0.01);
+        }
+        t.sag = { t0: performance.now() };
       } else if (id === 'dummy') {
         knockout(o && o.dir);
         t.broken = true;
       } else {
         t.group.visible = false;
         const c = new T.Vector3(0, (t.bounds.yMin + t.bounds.yMax) / 2, 0.2);
-        fragments(c, t.palette, 26);
+        fragments(c, t.palette, 24);
         shards(c, t.palette, 12, false);
-        puff(c, 16, 0xf6e7cf, 0.3, 0.42, 0.8);
-        sparks(c, 24, 0xffd9a0, true);
-        ringWave(c, ZAXIS, 0xfff0d0, 0.6, 2);
-        confetti(c, 18);
+        smoke(c, 6, 0xd9cbb4, 0.08, 0.7);
+        sparks(c, 20, 0xffd9a0, true);
+        confetti(c, 14);
         t.wobble = 1.4;
         t.broken = true;
       }
@@ -3121,14 +3774,56 @@ window.Scene3D = (function () {
       const t = S.target;
       const c = t ? new T.Vector3(0, (t.bounds.yMin + t.bounds.yMax) / 2, 0.2) : new T.Vector3(0, 1, 0);
       const pal = t ? t.palette : [0xfff0d0, 0xffd9a0];
-      flash(c, 0xfff6e0, 1.3, 0.24);
-      if (t && t.id === 'glass') glassBurst(c, pal, 160);
-      else shards(c, pal, 30, true);
-      fragments(c, pal, 26);
-      confetti(c, 46);
-      puff(c, 20, 0xfff0d0, 0.36, 0.5, 1.0);
-      sparks(c, 40, 0xffc46b, true);
-      ringWave(c, ZAXIS, 0xffd08a, 0.95, 3);
+      const id = t ? t.id : null;
+      flash(c, 0xfff6e0, 1.15, 0.24);
+      // 대상마다 다른 진짜 파편 — 동그라미 폭발 대신
+      if (id === 'plates') {
+        ceramicShards(c, t.profile, 52, true, 1.1);
+        crumbs(c, 22, [0xfffdf6, 0xf3eee3, 0x9fc8e8], 0.018, 0.3, true);
+        smoke(c, 7, 0xf6f1e6, 0.09, 0.8);
+      } else if (id === 'printer') {
+        paperBurst(new T.Vector3(0, 0.44, 0.18), 34, 0.24);
+        fragments(c, [0xe9edf3, 0xcfd6e0, 0x9aa4b2], 26);
+        smoke(new T.Vector3(0, 0.38, 0.12), 12, 0x24262c, 0.1, 1.7);
+        for (let i = 0; i < 6; i++) gearPiece(new T.Vector3(rand(-0.3, 0.3), rand(0.3, 0.5), rand(0, 0.3)));
+        if (t.lid) looseAdd(t, t.lid, { vel: new T.Vector3(rand(-1, 1), rand(2.2, 3), rand(0.6, 1.2)), spin: new T.Vector3(rand(-8, 8), rand(-7, 7), rand(-9, 9)), floor: 0.07, bounce: 0.3 });
+        if (t.tray) looseAdd(t, t.tray, { vel: new T.Vector3(rand(-1.4, 1.4), rand(1.4, 2.2), rand(0.8, 1.6)), spin: new T.Vector3(rand(-8, 8), rand(-6, 6), rand(-9, 9)), floor: 0.06, bounce: 0.28 });
+        if (t.body) {
+          t.body.scale.set(1.05, 0.74, 1.02);
+          t.body.rotation.z = 0.1;
+        }
+        t.sag = { t0: performance.now() };
+      } else if (id === 'phone') {
+        if (t.scr) t.scr.visible = false;
+        if (t.crackGroup) t.crackGroup.visible = false;
+        paneBurst(new T.Vector3(0, 0.46, 0.06), 0.31, 0.62, [0xffffff, 0xdff6ff, 0x9fd8ef, 0xbfeaff], 58);
+        phoneParts(new T.Vector3(0, 0.46, 0.06));
+        glassDust(new T.Vector3(0, 0.46, 0.06), ZAXIS, 28, true);
+        sparks(c, 28, 0xbfe4ff, true);
+        smoke(c, 8, 0x30333a, 0.08, 1.5);
+        if (t.body) {
+          t.body.rotation.z = 0.5;
+          t.body.position.y = 0.28;
+        }
+      } else if (id === 'sandbag') {
+        leatherPatches(c, 14, true);
+        crumbs(c, 40, [0xf7f1e4, 0xefe3cc, 0xd9c49a], 0.033, 0.26, true);
+        dust(c, ZAXIS, 40, true);
+        smoke(c, 8, 0xc3b096, 0.1, 1.3);
+      } else if (id === 'glass') {
+        glassBurst(c, pal, 160);
+        glassDust(c, ZAXIS, 30, true);
+        sparks(c, 22, 0xe6fbff, true);
+      } else if (id === 'monitor' || id === 'dummy') {
+        glassBurst(c, [0xcfeeff, 0xffffff, 0x8fd0f0, 0x2b313c], 90);
+        fragments(c, pal, 22);
+        sparks(c, 30, 0xbfe4ff, true);
+      } else {
+        shards(c, pal, 28, true);
+        fragments(c, pal, 22);
+        sparks(c, 30, 0xffc46b, true);
+      }
+      confetti(c, 34);
       if (t) {
         t.broken = true;
         if (t.id === 'glass') {
@@ -3295,14 +3990,33 @@ window.Scene3D = (function () {
           t.group.rotation.z = w;
           t.group.position.x = Math.sin(now / 55) * t.wobble * 0.012;
         }
+        // 떨어져 나간 부품들의 물리 운동
+        if (t.loose && t.loose.length) updateLoose(t, dt);
+        // 파손되어 기우는 잔해
+        if (t.sag) {
+          const kp = clamp((now - t.sag.t0) / 480, 0, 1);
+          const e = easeOut(kp);
+          t.group.rotation.z = -0.05 * e;
+          t.group.position.y = -0.02 * e;
+        }
         // dummy KO flight
         if (t.ko) {
           const kp = (now - t.ko.t0) / 1000;
-          t.fig.position.x = t.ko.dir * kp * 2.4;
-          t.fig.position.y = 0.32 + Math.sin(Math.min(1, kp * 1.6) * Math.PI * 0.5) * 0.9 - kp * kp * 2.6;
-          t.fig.rotation.z = -t.ko.dir * kp * 7;
-          t.fig.rotation.x = kp * 3;
-          if (kp > 0.9) t.group.visible = false;
+          // 뒤로 넘어가 바닥에 처박히는 KO — 발판과 스프링은 그대로 남는다
+          const dir = t.ko.dir;
+          t.fig.position.x = dir * Math.min(1, kp * 1.6) * 0.16;
+          const rise = Math.sin(Math.min(1, kp * 2.4) * Math.PI * 0.5) * 0.16;
+          const fall = Math.max(0, kp - 0.24);
+          t.fig.position.y = Math.max(0.1, 0.32 + rise - fall * fall * 3.6);
+          t.fig.position.z = -Math.min(0.26, kp * 0.55);
+          t.fig.rotation.x = -Math.min(1.28, kp * 2.6);
+          t.fig.rotation.z = -dir * Math.min(0.32, kp * 1.2);
+          if (!t.ko.landed && t.fig.position.y <= 0.101) {
+            t.ko.landed = true;
+            dust(new T.Vector3(dir * 0.16, 0.12, -0.26), ZAXIS, 16, true);
+            smoke(new T.Vector3(dir * 0.16, 0.16, -0.26), 4, 0xd9cbb4, 0.06, 0.6);
+          }
+          if (kp > 2.2) t.fig.visible = false;
         }
         // glass shimmer
         if (t.id === 'glass') {
