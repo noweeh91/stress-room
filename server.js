@@ -110,8 +110,8 @@ const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8 * 1024 });
 const rooms = new Map();
 let nextId = 1;
 
-const WEAPONS = new Set(['bat', 'hammer', 'glove', 'pan']);
-const ITEMS = new Set(['monitor', 'printer', 'plates', 'phone', 'pdfbox', 'sandbag']);
+const WEAPONS = new Set(['bat', 'hammer', 'glove', 'pan', 'golf']);
+const ITEMS = new Set(['monitor', 'printer', 'plates', 'phone', 'sandbag']);
 
 function cleanRoom(raw) {
   const code = String(raw || '')

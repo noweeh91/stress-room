@@ -218,7 +218,18 @@ window.Sound = (function () {
     noise(0.16, { type: 'highpass', freq: 3800, q: 0.7, gain: 0.08, delay: 0.02 });
   }
 
-  const WEAPON_SOUND = { glove: gloveSound, hammer: hammerSound, bat: batSound, pan: panSound };
+  // 골프채: "깡!" — 짧고 날카로운 메탈릭 임팩트, 샤프트 휘적임, 공이 날아가는 "휙"
+  function golfSound(p) {
+    noise(0.035, { freq: 4200 * p, q: 1.1, gain: 0.42, sweepTo: 2600, attack: 0.001 });
+    tone(1480 * p, 0.2, { type: 'triangle', gain: 0.2, to: 1120, wet: true });
+    tone(2320 * p, 0.14, { type: 'sine', gain: 0.12, to: 1900, delay: 0.006, wet: true });
+    tone(3160 * p, 0.1, { type: 'sine', gain: 0.07, to: 2600, delay: 0.01 });
+    noise(0.16, { type: 'bandpass', freq: 700 * p, q: 1.2, gain: 0.16, sweepTo: 1800, attack: 0.02 });
+    tone(112 * p, 0.13, { type: 'sine', gain: 0.2, to: 70 });
+    noise(0.2, { type: 'highpass', freq: 3200, q: 0.8, gain: 0.07, delay: 0.03, sweepTo: 6200 });
+  }
+
+  const WEAPON_SOUND = { glove: gloveSound, hammer: hammerSound, bat: batSound, pan: panSound, golf: golfSound };
 
   /* ══════════════ 대상 재질 레이어 ══════════════ */
 
@@ -356,6 +367,142 @@ window.Sound = (function () {
     (SHATTER[material] || SHATTER.plastic)();
   }
 
+  /* ══════════════ 대상별 특화 사운드 ══════════════ */
+
+  /* 모니터 타격: "빡! 콰직! 치지직!" — 플라스틱 외장 + 액정 크런치 + 전기 스파크 */
+  function monitorHit(power) {
+    if (!ok(10)) return;
+    const p = power ? 1.12 : 1;
+    // 플라스틱 외장 타격
+    noise(0.05, { freq: 1450 * p, q: 1.1, gain: 0.34, sweepTo: 420, attack: 0.0015 });
+    tone(280 * p, 0.12, { type: 'square', gain: 0.09, to: 120 });
+    // 내부 액정/패널 깨지는 크런치
+    for (let i = 0; i < 5; i++) {
+      noise(0.03 + Math.random() * 0.04, {
+        freq: 2800 + Math.random() * 3400,
+        q: 2.2,
+        gain: 0.09 + Math.random() * 0.06,
+        delay: 0.004 + Math.random() * 0.06,
+        sweepTo: 1800,
+      });
+    }
+    // 전기 지지직
+    tone(1950 * p, 0.09, { type: 'sawtooth', gain: 0.05, to: 180, filter: 'bandpass', filterFreq: 2600, q: 2 });
+    noise(0.11, { freq: 5600, q: 3.4, gain: 0.07, sweepTo: 2200, delay: 0.03 });
+    noise(0.2, { type: 'lowpass', freq: 300, q: 0.8, gain: 0.2, sweepTo: 90, delay: 0.01 });
+  }
+
+  /* 모니터 파괴: "콰과광! 쨍그랑!" — 전자기 폭발 + 유리 패널 산산조각 */
+  function monitorBreak() {
+    if (!ok(0)) return;
+    noise(0.42, { type: 'lowpass', freq: 1400, q: 0.9, gain: 0.42, sweepTo: 90, attack: 0.004 });
+    tone(96, 0.6, { type: 'sine', gain: 0.44, to: 32, attack: 0.004 });
+    tone(58, 0.7, { type: 'triangle', gain: 0.26, to: 26 });
+    // 유리 패널 와장창
+    for (let i = 0; i < 14; i++) {
+      noise(0.06 + Math.random() * 0.1, {
+        freq: 3400 + Math.random() * 4200,
+        q: 1.6,
+        gain: 0.07 + Math.random() * 0.07,
+        delay: Math.random() * 0.22,
+        sweepTo: 1700,
+      });
+    }
+    for (let i = 0; i < 6; i++) {
+      tone(2600 + Math.random() * 3000, 0.14 + Math.random() * 0.2, { type: 'sine', gain: 0.03, delay: 0.02 + Math.random() * 0.24, to: 1600, wet: true });
+    }
+    // 전자기 아크
+    for (let i = 0; i < 4; i++) {
+      tone(2400, 0.07, { type: 'sawtooth', gain: 0.045, delay: 0.02 + i * 0.07, to: 300, filter: 'bandpass', filterFreq: 3200, q: 2.4 });
+    }
+    noise(0.3, { type: 'lowpass', freq: 900, q: 0.8, gain: 0.14, sweepTo: 180, delay: 0.05 });
+  }
+
+  /* 유리 타격: 날카로운 고음 균열 + 짤랑짤랑 파편 */
+  function glassHit(power) {
+    if (!ok(10)) return;
+    const p = power ? 1.25 : 1;
+    noise(0.04, { freq: 7600 * p, q: 3.2, gain: 0.2, sweepTo: 3600, attack: 0.001 });
+    noise(0.09, { freq: 4800 * p, q: 2.4, gain: 0.12, sweepTo: 2900, delay: 0.004 });
+    tone(5400 * p, 0.1, { type: 'sine', gain: 0.07, to: 4200, wet: true });
+    tone(6800 * p, 0.08, { type: 'sine', gain: 0.045, to: 5900, delay: 0.008 });
+    tone(2800 * p, 0.09, { type: 'sine', gain: 0.035, to: 2300, delay: 0.015 });
+    // 짤랑 파편
+    for (let i = 0; i < 4; i++) {
+      tone(3200 + Math.random() * 3600, 0.07 + Math.random() * 0.06, { type: 'sine', gain: 0.022, delay: 0.02 + Math.random() * 0.09, to: 2400 });
+    }
+    tone(150 * p, 0.1, { type: 'sine', gain: 0.12, to: 80 });
+  }
+
+  /* 유리 파괴: 대형 통유리 와장창 */
+  function glassBreak() {
+    if (!ok(0)) return;
+    flashNoise();
+    noise(0.22, { type: 'highpass', freq: 1400, q: 0.7, gain: 0.3, attack: 0.002 });
+    tone(108, 0.32, { type: 'sine', gain: 0.34, to: 42 });
+    for (let i = 0; i < 22; i++) {
+      noise(0.06 + Math.random() * 0.16, {
+        freq: 3200 + Math.random() * 5200,
+        q: 1.4,
+        gain: 0.05 + Math.random() * 0.08,
+        delay: Math.random() * 0.4,
+        sweepTo: 1500,
+      });
+    }
+    for (let i = 0; i < 12; i++) {
+      tone(2800 + Math.random() * 4200, 0.18 + Math.random() * 0.3, {
+        type: 'sine',
+        gain: 0.026,
+        delay: 0.02 + Math.random() * 0.5,
+        to: 1400,
+        wet: true,
+      });
+    }
+    noise(0.7, { freq: 5200, q: 0.8, gain: 0.07, sweepTo: 1800, delay: 0.12, wet: true });
+  }
+
+  /* 유리 균열 파열 앞의 짧은 "쨍" */
+  function flashNoise() {
+    noise(0.05, { freq: 8200, q: 2.6, gain: 0.16, sweepTo: 4200, attack: 0.001 });
+    tone(6400, 0.08, { type: 'sine', gain: 0.05, to: 4800 });
+  }
+
+  /* 샌드백: "퍽! 쿵!" — 40~80Hz 서브베이스 + 찰진 가죽 스맥 + 체인 짤랑 (금속 울림 없음) */
+  function sandbagHit(power) {
+    if (!ok(28)) return;
+    const p = power ? 1.06 : 1;
+    // 서브베이스 임팩트
+    tone(64 * p, 0.3, { type: 'sine', gain: 0.66, to: 38, attack: 0.004 });
+    tone(44 * p, 0.34, { type: 'sine', gain: 0.44, to: 30, attack: 0.006 });
+    tone(86 * p, 0.18, { type: 'triangle', gain: 0.22, to: 50, attack: 0.005 });
+    // 찰진 가죽 스맥
+    noise(0.055, { freq: 1150 * p, q: 1.05, gain: 0.28, sweepTo: 320, attack: 0.0015 });
+    noise(0.035, { freq: 2600, q: 0.9, gain: 0.1, sweepTo: 1300, delay: 0.002 });
+    // 몸통 깊은 울림
+    noise(0.18, { type: 'lowpass', freq: 240, q: 0.8, gain: 0.26, sweepTo: 80, delay: 0.008 });
+    // 체인 짤랑 (아주 작게)
+    for (let i = 0; i < 3; i++) {
+      tone(3400 + Math.random() * 1800, 0.05, { type: 'sine', gain: 0.012, delay: 0.05 + Math.random() * 0.09, to: 2400 });
+    }
+  }
+
+  function sandbagBreak() {
+    if (!ok(0)) return;
+    noise(0.5, { type: 'lowpass', freq: 900, q: 0.8, gain: 0.34, sweepTo: 90, attack: 0.01 });
+    tone(58, 0.5, { type: 'sine', gain: 0.4, to: 30 });
+    // 모래 쏟아짐
+    for (let i = 0; i < 9; i++) {
+      noise(0.28 + Math.random() * 0.4, {
+        type: 'bandpass',
+        freq: 1400 + Math.random() * 1800,
+        q: 1.2,
+        gain: 0.035,
+        delay: 0.1 + Math.random() * 0.7,
+        rate: 0.7 + Math.random() * 0.6,
+      });
+    }
+  }
+
   /* ══════════════ 기타 ══════════════ */
 
   function combo(count) {
@@ -404,14 +551,6 @@ window.Sound = (function () {
     } else if (kind === 'pop') {
       tone(880, 0.09, { type: 'sine', gain: 0.05, to: 1400 });
     }
-  }
-
-  function glassHit(power) {
-    if (!ok(18)) return;
-    const p = power ? 1.3 : 1;
-    noise(0.06, { freq: 5200 * p, q: 2.4, gain: 0.14, sweepTo: 2600 });
-    tone(2860 * p, 0.12, { type: 'sine', gain: 0.045, to: 2100, wet: true });
-    tone(138 * p, 0.1, { type: 'sine', gain: 0.09, to: 70 });
   }
 
   function crack() {
@@ -545,11 +684,16 @@ window.Sound = (function () {
     hit,
     thump,
     shatter,
+    monitorHit,
+    monitorBreak,
+    glassHit,
+    glassBreak,
+    sandbagHit,
+    sandbagBreak,
     combo,
     fever,
     finisher,
     ui,
-    glassHit,
     crack,
     whoosh,
     crit,

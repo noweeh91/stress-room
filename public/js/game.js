@@ -146,21 +146,21 @@
     hammer: { name: '오함마', damage: 40, shake: 26, stop: 64, dur: 360, hitAt: 0.52, relief: 1.32, kind: 'hammer' },
     glove: { name: '글러브', damage: 6.5, shake: 4, stop: 14, dur: 150, hitAt: 0.45, relief: 0.62, kind: 'glove' },
     pan: { name: '프라이팬', damage: 18, shake: 12, stop: 38, dur: 235, hitAt: 0.47, relief: 1.08, kind: 'pan' },
+    golf: { name: '골프채', damage: 24, shake: 15, stop: 44, dur: 300, hitAt: 0.48, relief: 1.16, kind: 'golf' },
   };
-  const COOLDOWN = { bat: 92, hammer: 340, glove: 42, pan: 130 };
+  const COOLDOWN = { bat: 92, hammer: 340, glove: 42, pan: 130, golf: 165 };
 
   const ITEMS = {
     dummy: { id: 'dummy', name: '사람모형', short: '사람모형', material: 'leather', relief: 13 },
-    glass: { id: 'glass', name: '유리깨기', short: '유리', material: 'glass', relief: 10 },
+    glass: { id: 'glass', name: '강화유리', short: '유리', material: 'glass', relief: 10 },
     monitor: { id: 'monitor', name: '모니터', short: '모니터', material: 'plastic', relief: 9 },
     plates: { id: 'plates', name: '접시탑', short: '접시', material: 'ceramic', relief: 8 },
     printer: { id: 'printer', name: '복합기', short: '복합기', material: 'plastic', relief: 9 },
     phone: { id: 'phone', name: '폰', short: '폰', material: 'glass', relief: 7 },
-    pdfbox: { id: 'pdfbox', name: '서류박스', short: '서류박스', material: 'paper', relief: 6 },
     sandbag: { id: 'sandbag', name: '샌드백', short: '샌드백', material: 'leather', relief: 7 },
   };
 
-  const WAVES = ['dummy', 'glass', 'monitor', 'glass', 'plates', 'dummy', 'glass', 'printer', 'phone', 'pdfbox', 'sandbag', 'glass'];
+  const WAVES = ['glass', 'monitor', 'sandbag', 'dummy', 'glass', 'plates', 'printer', 'phone', 'glass', 'monitor', 'dummy', 'sandbag'];
 
   const START_STRESS = { low: 7, mid: 32, high: 62 };
   const START_LABEL = { low: '낮게', mid: '보통', high: '높게' };
@@ -446,7 +446,11 @@
     const def = it.def;
     const isGlass = def.material === 'glass';
     Sound.hit(w.kind, def.material, { power: p.power, crit, ios: !Vibe.supported });
-    if (isGlass) {
+    if (def.id === 'monitor') {
+      Sound.monitorHit(p.power || crit);
+    } else if (def.id === 'sandbag') {
+      Sound.sandbagHit(p.power || crit);
+    } else if (def.id === 'glass') {
       Sound.glassHit(p.power || crit);
       Sound.crack();
     }
@@ -523,11 +527,22 @@
     stage.breakTarget({ point: hit.point.clone(), dir });
 
     if (def.id === 'glass') {
-      Sound.shatter('glass');
+      Sound.glassBreak();
       Vibe.buzz('shatter');
       addFloater('와장창!', hit.point.clone().setY(0.72), { size: 28, color: '#ffffff', life: 1, vy: 0.7 });
       state.shake = Math.max(state.shake, 26);
       state.slowUntil = now + 240;
+    } else if (def.id === 'monitor') {
+      Sound.monitorBreak();
+      Vibe.buzz('shatter');
+      addFloater('콰과광!', hit.point.clone(), { size: 28, color: '#ffffff', life: 1, vy: 0.7 });
+      state.shake = Math.max(state.shake, 25);
+      state.slowUntil = now + 200;
+    } else if (def.id === 'sandbag') {
+      Sound.sandbagBreak();
+      Vibe.buzz('shatter');
+      addFloater('털렸다!', hit.point.clone(), { size: 26, color: '#ffe6bd', life: 1, vy: 0.7 });
+      state.shake = Math.max(state.shake, 22);
     } else if (def.id === 'dummy') {
       Sound.ko();
       Vibe.buzz('ko');
@@ -817,6 +832,7 @@
       Sound.ui('switch');
       Vibe.buzz('combo');
       stage.recoil(6);
+      toast(WEAPONS[w].name);
     }
   }
 
@@ -1217,6 +1233,20 @@
     });
     setWeapon(state.weapon, true);
 
+    // 상단 메뉴: 하단에 흩어져 있던 도구를 한 곳에
+    const menuBtn = $('menuBtn');
+    const menuSheet = $('menuSheet');
+    if (menuBtn && menuSheet) {
+      menuBtn.addEventListener('click', () => {
+        Sound.unlock();
+        Sound.ui('tap');
+        openSheet('menuSheet');
+      });
+      menuSheet.querySelectorAll('.menu-item').forEach((b) => {
+        b.addEventListener('click', () => setTimeout(() => closeSheet('menuSheet'), 40));
+      });
+    }
+
     el.soundBtn.addEventListener('click', () => {
       const on = el.soundBtn.getAttribute('aria-pressed') !== 'true';
       el.soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1386,8 +1416,8 @@
         e.preventDefault();
         swingHit(view.w / 2 + rand(-20, 20), view.h * 0.42);
       }
-      if (['1', '2', '3', '4'].includes(e.key)) {
-        const w = ['bat', 'hammer', 'glove', 'pan'][Number(e.key) - 1];
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        const w = ['bat', 'hammer', 'glove', 'pan', 'golf'][Number(e.key) - 1];
         if (w) setWeapon(w);
       }
     });

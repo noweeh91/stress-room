@@ -138,33 +138,205 @@ window.Scene3D = (function () {
     return texFrom(c);
   }
 
-  function screenTexture(kind) {
-    const { c, g } = canvas2d(512, 320);
-    if (kind === 'monitor') {
-      g.fillStyle = '#eaf3ff';
-      g.fillRect(0, 0, 512, 320);
-      g.fillStyle = '#cfe0f7';
-      g.fillRect(0, 0, 512, 54);
-      g.fillStyle = '#7b93b8';
-      g.font = `700 22px ${KFONT}`;
-      g.fillText('업무 포털', 22, 34);
-      g.fillStyle = '#ffffff';
-      roundRect(g, 40, 92, 432, 180, 16);
-      g.fill();
-      g.strokeStyle = '#d6e2f2';
-      g.lineWidth = 3;
-      roundRect(g, 40, 92, 432, 180, 16);
-      g.stroke();
-      g.fillStyle = '#e05a5a';
+  /* ── 화면 텍스처: 실제 데스크톱 화면처럼 쨍하게 ── */
+  function monitorScreen(kind) {
+    const W = 1024;
+    const H = 640;
+    const CW = 896;
+    const CH = 560;
+    const { c, g } = canvas2d(CW, CH);
+    g.scale(CW / W, CH / H);
+    if (kind === 'bsod') {
+      g.fillStyle = '#1450b4';
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = '#eaf1ff';
+      g.font = `900 150px ${KFONT}`;
+      g.textAlign = 'left';
+      g.fillText(':(', 92, 250);
+      g.font = `800 54px ${KFONT}`;
+      g.fillText('PC에 문제가 발생했습니다', 92, 340);
+      g.font = `600 30px ${KFONT}`;
+      g.fillStyle = '#cfe0ff';
+      g.fillText('중지 코드: 0xC000021A  ·  결재_최종_진짜최종.docx', 92, 400);
+      g.fillText('다시 시작하면 해결될 수 있습니다. (아마도)', 92, 446);
+      g.fillStyle = '#0f3f92';
+      g.fillRect(92, 496, 250, 66);
+      g.fillStyle = '#eaf1ff';
       g.font = `800 30px ${KFONT}`;
-      g.fillText('결재 반려', 68, 146);
-      g.fillStyle = '#5a6d88';
-      g.font = `600 22px ${KFONT}`;
-      g.fillText('사유: 다시 작성 바랍니다', 68, 190);
-      g.fillStyle = '#9fb2c9';
-      roundRect(g, 68, 214, 180, 32, 10);
+      g.textAlign = 'center';
+      g.fillText('다시 시작', 217, 540);
+      g.textAlign = 'left';
+      return texFrom(c);
+    }
+    // 데스크톱 배경
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#20365e');
+    bg.addColorStop(0.55, '#2f4f7d');
+    bg.addColorStop(1, '#182a4a');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,0.05)';
+    for (let i = 0; i < 6; i++) g.fillRect(0, 70 + i * 90, W, 2);
+    // 바탕화면 아이콘
+    ['내문서', '결재함', '휴지통'].forEach((t, i) => {
+      const x = 26;
+      const y = 70 + i * 96;
+      g.fillStyle = 'rgba(255,255,255,0.16)';
+      roundRect(g, x, y, 54, 46, 9);
       g.fill();
-    } else if (kind === 'phone') {
+      g.fillStyle = 'rgba(255,255,255,0.5)';
+      g.fillRect(x + 12, y + 13, 30, 4);
+      g.fillRect(x + 12, y + 22, 22, 4);
+      g.fillStyle = 'rgba(255,255,255,0.72)';
+      g.font = `600 15px ${KFONT}`;
+      g.fillText(t, x - 2, y + 66);
+    });
+    // 앱 창
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.45)';
+    g.shadowBlur = 26;
+    g.shadowOffsetY = 10;
+    g.fillStyle = '#ffffff';
+    roundRect(g, 96, 52, 872, 508, 14);
+    g.fill();
+    g.restore();
+    g.fillStyle = '#eef3fa';
+    roundRect(g, 96, 52, 872, 46, 14);
+    g.fill();
+    g.fillStyle = '#eef3fa';
+    g.fillRect(96, 84, 872, 14);
+    g.fillStyle = '#37507a';
+    g.font = `800 22px ${KFONT}`;
+    g.fillText('업무 포털 — 전자결재', 122, 82);
+    ['#ff6b5e', '#ffc043', '#4bc46a'].forEach((col, i) => {
+      g.fillStyle = col;
+      g.beginPath();
+      g.arc(906 + i * 22, 75, 7, 0, Math.PI * 2);
+      g.fill();
+    });
+    // 사이드바
+    g.fillStyle = '#f4f7fc';
+    g.fillRect(96, 98, 208, 436);
+    ['결재 대기', '진행 중', '반려함', '완료'].forEach((t, i) => {
+      g.fillStyle = i === 2 ? '#ffe9e6' : 'rgba(55,80,122,0.07)';
+      roundRect(g, 114, 118 + i * 48, 172, 36, 9);
+      g.fill();
+      g.fillStyle = i === 2 ? '#d8443c' : '#6a7f9e';
+      g.font = `700 19px ${KFONT}`;
+      g.fillText(t, 130, 142 + i * 48);
+      if (i === 2) {
+        g.fillStyle = '#d8443c';
+        g.beginPath();
+        g.arc(268, 136 + i * 48, 11, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#fff';
+        g.font = `800 14px ${KFONT}`;
+        g.textAlign = 'center';
+        g.fillText('3', 268, 141 + i * 48);
+        g.textAlign = 'left';
+      }
+    });
+    // 문서 표
+    g.fillStyle = '#37507a';
+    g.font = `800 26px ${KFONT}`;
+    g.fillText('기안 문서함', 330, 134);
+    g.fillStyle = '#9fb0c9';
+    g.font = `600 17px ${KFONT}`;
+    g.fillText('총 27건 · 반려 3건', 330, 162);
+    g.strokeStyle = '#e6edf7';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(330, 182);
+    g.lineTo(944, 182);
+    g.stroke();
+    for (let i = 0; i < 6; i++) {
+      const y = 206 + i * 45;
+      g.fillStyle = '#6a7f9e';
+      g.font = `700 18px ${KFONT}`;
+      g.fillText(['주간보고_최종.docx', '예산안_v9.xlsx', '회의록(진짜최종).hwp', '출장계획_수정2.pdf', '계약서_사인본.pdf', '발주서_최종.zip'][i], 330, y);
+      g.fillStyle = i % 3 === 1 ? '#e0655d' : '#8aa0bd';
+      roundRect(g, 830, y - 18, 96, 28, 8);
+      g.fill();
+      g.fillStyle = '#ffffff';
+      g.font = `800 15px ${KFONT}`;
+      g.textAlign = 'center';
+      g.fillText(i % 3 === 1 ? '반려' : '검토중', 878, y + 2);
+      g.textAlign = 'left';
+    }
+    // 에러 팝업 (선명한 경고창)
+    g.save();
+    g.shadowColor = 'rgba(10,20,40,0.5)';
+    g.shadowBlur = 30;
+    g.shadowOffsetY = 12;
+    g.fillStyle = '#ffffff';
+    roundRect(g, 352, 250, 564, 244, 16);
+    g.fill();
+    g.restore();
+    g.fillStyle = '#e04a41';
+    roundRect(g, 352, 250, 564, 62, 16);
+    g.fill();
+    g.fillRect(352, 288, 564, 24);
+    g.fillStyle = '#ffffff';
+    g.font = `900 32px ${KFONT}`;
+    g.fillText('결재 반려', 380, 292);
+    g.beginPath();
+    g.arc(884, 281, 17, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(255,255,255,0.25)';
+    g.fill();
+    g.fillStyle = '#ffffff';
+    g.font = `900 24px ${KFONT}`;
+    g.textAlign = 'center';
+    g.fillText('✕', 884, 291);
+    g.textAlign = 'left';
+    g.fillStyle = '#2c3c56';
+    g.font = `700 24px ${KFONT}`;
+    g.fillText('사유: 다시 작성 바랍니다', 380, 356);
+    g.fillStyle = '#7a8ca6';
+    g.font = `500 19px ${KFONT}`;
+    g.fillText('첨부파일이 또 최종_진짜최종으로 올라갔습니다.', 380, 392);
+    g.fillStyle = '#7a8ca6';
+    g.fillText('금요일 18시 이후 결재는 월요일에 확인합니다.', 380, 420);
+    g.fillStyle = '#e04a41';
+    roundRect(g, 748, 438, 140, 40, 10);
+    g.fill();
+    g.fillStyle = '#ffffff';
+    g.font = `800 19px ${KFONT}`;
+    g.textAlign = 'center';
+    g.fillText('다시 작성', 818, 464);
+    g.textAlign = 'left';
+    g.fillStyle = '#eef2f8';
+    roundRect(g, 380, 438, 110, 40, 10);
+    g.fill();
+    g.fillStyle = '#6a7f9e';
+    g.font = `800 19px ${KFONT}`;
+    g.textAlign = 'center';
+    g.fillText('닫기', 435, 464);
+    g.textAlign = 'left';
+    // 작업 표시줄
+    g.fillStyle = '#101b2e';
+    g.fillRect(0, H - 46, W, 46);
+    ['▤', '✉', '⚙', '▦'].forEach((t, i) => {
+      g.fillStyle = i === 1 ? 'rgba(110,170,255,0.35)' : 'rgba(255,255,255,0.12)';
+      roundRect(g, 16 + i * 40, H - 40, 32, 32, 7);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.8)';
+      g.font = `700 17px ${KFONT}`;
+      g.textAlign = 'center';
+      g.fillText(t, 32 + i * 40, H - 18);
+      g.textAlign = 'left';
+    });
+    g.fillStyle = '#ffffff';
+    g.font = `700 18px ${KFONT}`;
+    g.textAlign = 'right';
+    g.fillText('18:47   화 12/15', W - 22, H - 16);
+    g.textAlign = 'left';
+    return texFrom(c);
+  }
+
+  function screenTexture(kind) {
+    if (kind === 'monitor' || kind === 'bsod') return monitorScreen(kind);
+    const { c, g } = canvas2d(512, 320);
+    if (kind === 'phone') {
       g.fillStyle = '#b9d8ef';
       g.fillRect(0, 0, 512, 320);
       g.fillStyle = '#a3c8e4';
@@ -184,25 +356,6 @@ window.Scene3D = (function () {
       bubble(88, 320, false);
       bubble(162, 240, true);
       bubble(232, 330, false);
-    } else if (kind === 'box') {
-      g.fillStyle = '#e9d3ad';
-      g.fillRect(0, 0, 512, 320);
-      g.fillStyle = '#fffdf5';
-      roundRect(g, 60, 74, 392, 128, 10);
-      g.fill();
-      g.strokeStyle = '#c9a878';
-      g.lineWidth = 4;
-      roundRect(g, 60, 74, 392, 128, 10);
-      g.stroke();
-      g.fillStyle = '#6b4f33';
-      g.font = `800 34px ${KFONT}`;
-      g.fillText('최종_진짜최종.pdf', 82, 136);
-      g.font = `600 20px ${KFONT}`;
-      g.fillStyle = '#8d6b48';
-      g.fillText('수정본_또수정_최종.zip', 82, 170);
-      g.fillStyle = 'rgba(160,120,70,0.25)';
-      g.fillRect(60, 210, 392, 8);
-      g.fillRect(60, 232, 300, 8);
     }
     return texFrom(c);
   }
@@ -872,58 +1025,188 @@ window.Scene3D = (function () {
       };
     }
 
+    /* ── 유리: 오피스 통유리창 + 금속 클램프 + 경고 스티커 ── */
+    function glassStreakTexture() {
+      const { c, g } = canvas2d(512, 512);
+      g.clearRect(0, 0, 512, 512);
+      const streak = (x, w, a, sk) => {
+        const gr = g.createLinearGradient(x, 512, x + w * 2.4, 0);
+        gr.addColorStop(0, 'rgba(255,255,255,0)');
+        gr.addColorStop(0.4, `rgba(255,255,255,${a})`);
+        gr.addColorStop(0.56, `rgba(206,240,255,${a * 0.85})`);
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr;
+        g.beginPath();
+        g.moveTo(x, 512);
+        g.lineTo(x + w, 512);
+        g.lineTo(x + w + sk, 0);
+        g.lineTo(x + sk, 0);
+        g.closePath();
+        g.fill();
+      };
+      streak(30, 54, 0.42, 250);
+      streak(140, 18, 0.26, 250);
+      streak(320, 34, 0.2, 250);
+      // 아주 옅은 창틀 반사
+      g.save();
+      g.filter = 'blur(9px)';
+      g.strokeStyle = 'rgba(255,255,255,0.5)';
+      g.lineWidth = 9;
+      g.strokeRect(300, 70, 165, 195);
+      g.strokeStyle = 'rgba(255,255,255,0.32)';
+      g.lineWidth = 7;
+      g.beginPath();
+      g.moveTo(382, 70);
+      g.lineTo(382, 265);
+      g.stroke();
+      g.restore();
+      return texFrom(c);
+    }
+
+    function dangerStickerTexture() {
+      const { c, g } = canvas2d(512, 232);
+      g.clearRect(0, 0, 512, 232);
+      g.save();
+      g.translate(256, 116);
+      g.rotate(-0.03);
+      g.fillStyle = '#fffdf4';
+      g.strokeStyle = '#d9d2bd';
+      g.lineWidth = 4;
+      roundRect(g, -240, -104, 480, 208, 16);
+      g.fill();
+      g.stroke();
+      // 위험 줄무늬
+      g.save();
+      roundRect(g, -240, -104, 480, 208, 16);
+      g.clip();
+      g.fillStyle = '#f7c531';
+      g.fillRect(-240, -104, 480, 34);
+      g.fillStyle = '#1e2026';
+      for (let i = -6; i < 12; i++) {
+        g.save();
+        g.translate(i * 60, -104);
+        g.rotate(0.5);
+        g.fillRect(0, -8, 26, 60);
+        g.restore();
+      }
+      g.restore();
+      g.textAlign = 'center';
+      g.fillStyle = '#c8362c';
+      g.font = `900 56px ${KFONT}`;
+      g.fillText('DANGER', 20, 30);
+      g.fillStyle = '#26282e';
+      g.font = `900 60px ${KFONT}`;
+      g.fillText('강화유리', 20, 96);
+      g.restore();
+      return texFrom(c);
+    }
+
     function buildGlass() {
       const g = new T.Group();
-      const alu = mat(0xd6dde6, { metalness: 0.72, roughness: 0.28 });
-      const aluDark = mat(0xa9b2bd, { metalness: 0.6, roughness: 0.35 });
-      const W = 1.34;
-      const H = 1.3;
+      const alu = mat(0xbfc9d6, { metalness: 0.82, roughness: 0.26, envMapIntensity: 1.4 });
+      const aluDark = mat(0x8b95a3, { metalness: 0.7, roughness: 0.34 });
+      const bolt = mat(0xe4eaf2, { metalness: 0.9, roughness: 0.2 });
+      const W = 1.33;
+      const H = 1.29;
       const cy = 0.72;
-      const bar = (w, h, d, x, y) => {
-        const m = new T.Mesh(roundedBoxGeo(w, h, d, Math.min(0.035, h / 2 - 0.001), 2), alu);
-        m.position.set(x, y, 0);
-        m.castShadow = true;
-        m.receiveShadow = true;
-        g.add(m);
+      const bar = (w, h, d, x, y, m) => {
+        const mesh = new T.Mesh(roundedBoxGeo(w, h, d, Math.min(0.026, h / 2 - 0.001), 2), m || alu);
+        mesh.position.set(x, y, 0);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        g.add(mesh);
+        return mesh;
       };
-      bar(W + 0.1, 0.09, 0.11, 0, cy + H / 2);
-      bar(W + 0.1, 0.09, 0.11, 0, cy - H / 2);
-      bar(0.09, H, 0.11, -W / 2, cy);
-      bar(0.09, H, 0.11, W / 2, cy);
-      bar(0.05, H, 0.06, 0, cy);
-      const footL = new T.Mesh(roundedBoxGeo(0.16, 0.06, 0.5, 0.03, 2), aluDark);
-      footL.position.set(-W / 2 + 0.05, 0.03, 0);
-      footL.castShadow = true;
-      g.add(footL);
-      const footR = footL.clone();
-      footR.position.x = W / 2 - 0.05;
-      g.add(footR);
+      bar(W + 0.12, 0.085, 0.12, 0, cy + H / 2);
+      bar(W + 0.12, 0.085, 0.12, 0, cy - H / 2);
+      bar(0.085, H + 0.02, 0.12, -W / 2, cy);
+      bar(0.085, H + 0.02, 0.12, W / 2, cy);
+
+      // 모서리 L 클램프
+      [-1, 1].forEach((sx) => {
+        [-1, 1].forEach((sy) => {
+          const c1 = bar(0.19, 0.06, 0.15, sx * (W / 2 - 0.03), cy + sy * (H / 2 - 0.02), aluDark);
+          const c2 = bar(0.06, 0.19, 0.15, sx * (W / 2 - 0.01), cy + sy * (H / 2 - 0.09), aluDark);
+          c1.receiveShadow = false;
+          c2.receiveShadow = false;
+          const b1 = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.02, 8), bolt);
+          b1.rotation.x = Math.PI / 2;
+          b1.position.set(sx * (W / 2 - 0.03), cy + sy * (H / 2 - 0.02), 0.075);
+          g.add(b1);
+        });
+      });
+
+      // 하단 고정 클램프 + 볼트
+      [-0.4, 0.4].forEach((x) => {
+        const clamp = new T.Mesh(roundedBoxGeo(0.17, 0.13, 0.17, 0.02, 2), aluDark);
+        clamp.position.set(x, cy - H / 2 - 0.02, 0.01);
+        clamp.castShadow = true;
+        g.add(clamp);
+        [-0.045, 0.045].forEach((dx) => {
+          const b = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, 0.03, 10), bolt);
+          b.rotation.x = Math.PI / 2;
+          b.position.set(x + dx, cy - H / 2 - 0.02, 0.09);
+          g.add(b);
+        });
+      });
+      [-1, 1].forEach((s) => {
+        const foot = new T.Mesh(roundedBoxGeo(0.16, 0.055, 0.46, 0.025, 2), aluDark);
+        foot.position.set(s * (W / 2 - 0.06), 0.028, 0);
+        foot.castShadow = true;
+        g.add(foot);
+      });
 
       const paneMat = new T.MeshStandardMaterial({
-        color: 0xd8f1fb,
+        color: 0xc9ecfb,
         transparent: true,
-        opacity: 0.4,
-        roughness: 0.06,
-        metalness: 0.1,
-        envMapIntensity: 2.2,
+        opacity: 0.2,
+        roughness: 0.05,
+        metalness: 0.05,
+        envMapIntensity: 0.45,
         side: T.DoubleSide,
         depthWrite: false,
       });
-      const pane = new T.Mesh(new T.PlaneGeometry(W - 0.02, H - 0.02), paneMat);
+      const pane = new T.Mesh(new T.PlaneGeometry(W, H), paneMat);
       pane.position.set(0, cy, 0);
       pane.castShadow = false;
       pane.receiveShadow = false;
       g.add(pane);
 
-      const shine = new T.Mesh(
-        new T.PlaneGeometry(W * 0.9, H * 0.9),
-        new T.MeshBasicMaterial({ transparent: true, opacity: 0.16, color: 0xffffff, depthWrite: false })
+      const streak = new T.Mesh(
+        new T.PlaneGeometry(W, H),
+        new T.MeshBasicMaterial({ map: glassStreakTexture(), transparent: true, opacity: 0.3, depthWrite: false, blending: T.AdditiveBlending })
       );
-      shine.position.set(0, cy, 0.001);
-      g.add(shine);
+      streak.position.set(0, cy, 0.004);
+      g.add(streak);
+
+      // 패널 자체의 은은한 광택 (위에서 아래로)
+      (function sheen() {
+        const cv = canvas2d(64, 256);
+        const gr = cv.g.createLinearGradient(0, 0, 0, 256);
+        gr.addColorStop(0, 'rgba(236,250,255,0.18)');
+        gr.addColorStop(0.45, 'rgba(214,244,255,0.05)');
+        gr.addColorStop(1, 'rgba(255,255,255,0.01)');
+        cv.g.fillStyle = gr;
+        cv.g.fillRect(0, 0, 64, 256);
+        const mesh = new T.Mesh(
+          new T.PlaneGeometry(W, H),
+          new T.MeshBasicMaterial({ map: texFrom(cv.c), transparent: true, depthWrite: false, blending: T.AdditiveBlending })
+        );
+        mesh.position.set(0, cy, 0.002);
+        g.add(mesh);
+      })();
+
+      const sticker = new T.Mesh(
+        new T.PlaneGeometry(0.5, 0.23),
+        new T.MeshStandardMaterial({ map: dangerStickerTexture(), transparent: true, roughness: 0.75, depthTest: false })
+      );
+      sticker.position.set(0.3, cy - 0.33, 0.012);
+      sticker.renderOrder = 4;
+      sticker.rotation.z = 0.03;
+      g.add(sticker);
 
       const crackGroup = new T.Group();
-      crackGroup.position.set(0, cy, 0.006);
+      crackGroup.position.set(0, cy, 0.014);
       g.add(crackGroup);
 
       return {
@@ -934,46 +1217,184 @@ window.Scene3D = (function () {
         crackGroup,
         paneCenter: new T.Vector3(0, cy, 0),
         wobble: 0,
-        bounds: { xMin: -W / 2 + 0.03, xMax: W / 2 - 0.03, yMin: cy - H / 2 + 0.03, yMax: cy + H / 2 - 0.03 },
-        tagY: cy + H * 0.28,
+        cracks: [],
         hits: 0,
-        palette: [0xdff6ff, 0xbfe9f8, 0xffffff, 0xd6dde6],
+        bounds: { xMin: -W / 2 + 0.03, xMax: W / 2 - 0.03, yMin: cy - H / 2 + 0.03, yMax: cy + H / 2 - 0.03 },
+        tagY: cy + H * 0.32,
+        palette: [0xe8fbff, 0xcdeefb, 0xffffff, 0xbfe4f6],
         material: 'glass',
         shatter: true,
       };
     }
 
+    /* ── 모니터: 슬림 베젤 + 스탠드 + 키보드/마우스 데스크 세트 ── */
+    function keycapTexture() {
+      const { c, g } = canvas2d(512, 168);
+      g.fillStyle = '#2c323d';
+      g.fillRect(0, 0, 512, 168);
+      const rows = [
+        [16, 32, 14.6],
+        [16, 30, 15.2],
+        [22, 30, 15.2],
+        [30, 28, 15.6],
+        [16, 24, 15.6],
+      ];
+      let y = 12;
+      rows.forEach((r, ri) => {
+        const n = r[1];
+        const kw = (512 - 24 - (n - 1) * 4) / n;
+        for (let i = 0; i < n; i++) {
+          if (ri === 4 && i > 2 && i < n - 3) continue;
+          g.fillStyle = ri === 0 ? '#3b4553' : '#39424f';
+          roundRect(g, 12 + i * (kw + 4), y, kw, r[2], 3);
+          g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.10)';
+          roundRect(g, 12 + i * (kw + 4), y, kw, 3, 2);
+          g.fill();
+        }
+        if (ri === 4) {
+          g.fillStyle = '#39424f';
+          roundRect(g, 12 + 2 * (kw + 4), y, (n - 6) * (kw + 4) - 4, r[2], 3);
+          g.fill();
+        }
+        y += r[2] + 5;
+      });
+      g.fillStyle = 'rgba(120,180,255,0.35)';
+      roundRect(g, 12, y, 40, 12, 3);
+      g.fill();
+      return texFrom(c);
+    }
+
     function buildMonitor() {
       const g = new T.Group();
-      const shell = mat(0xf4f6fa, { roughness: 0.46, metalness: 0.06 });
-      const base = new T.Mesh(roundedBoxGeo(0.56, 0.055, 0.3, 0.026, 2), shell);
-      base.position.y = 0.028;
-      g.add(base);
-      const pole = new T.Mesh(new T.CylinderGeometry(0.042, 0.05, 0.3, 12), mat(0xdfe3ea, { roughness: 0.45 }));
-      pole.position.y = 0.2;
-      g.add(pole);
-      const body = new T.Mesh(roundedBoxGeo(1.02, 0.64, 0.07, 0.045, 3), shell);
-      body.position.y = 0.62;
-      g.add(body);
-      const screen = new T.Mesh(
-        new T.PlaneGeometry(0.92, 0.53),
-        new T.MeshStandardMaterial({ map: screenTexture('monitor'), roughness: 0.35, emissive: 0xffffff, emissiveMap: screenTexture('monitor'), emissiveIntensity: 0.24 })
+      const shell = new T.MeshStandardMaterial({ color: 0x2b313c, roughness: 0.44, metalness: 0.22, envMapIntensity: 0.7 });
+      const shellTop = new T.MeshStandardMaterial({ color: 0x3a4353, roughness: 0.38, metalness: 0.26, envMapIntensity: 0.8 });
+      const alu = mat(0xc3ccd8, { metalness: 0.82, roughness: 0.26 });
+      const rubber = mat(0x1c2129, { roughness: 0.92 });
+
+      // 데스크 패드
+      const pad = new T.Mesh(roundedBoxGeo(1.44, 0.014, 0.66, 0.02, 2), mat(0x39424f, { roughness: 0.95 }));
+      pad.position.set(0, 0.007, 0.14);
+      g.add(pad);
+      const padEdge = new T.Mesh(new T.PlaneGeometry(1.4, 0.62), new T.MeshBasicMaterial({ color: 0x4a5568, transparent: true, opacity: 0.25 }));
+      padEdge.rotation.x = -Math.PI / 2;
+      padEdge.position.set(0, 0.015, 0.14);
+      g.add(padEdge);
+
+      // 슬림 키보드
+      const kb = new T.Group();
+      kb.position.set(0, 0.02, 0.29);
+      const kbBody = new T.Mesh(roundedBoxGeo(0.66, 0.026, 0.21, 0.012, 2), mat(0xd8dde5, { roughness: 0.5, metalness: 0.15 }));
+      kbBody.position.y = 0.013;
+      kb.add(kbBody);
+      const keys = new T.Mesh(
+        new T.PlaneGeometry(0.63, 0.19),
+        new T.MeshStandardMaterial({ map: keycapTexture(), roughness: 0.65 })
       );
-      screen.position.set(0, 0.62, 0.037);
+      keys.rotation.x = -Math.PI / 2;
+      keys.position.set(0, 0.0272, 0);
+      kb.add(keys);
+      g.add(kb);
+
+      // 마우스
+      const mouse = new T.Mesh(new T.SphereGeometry(0.072, 20, 16), mat(0xe6ebf2, { roughness: 0.42, metalness: 0.1 }));
+      mouse.scale.set(0.62, 0.4, 1);
+      mouse.position.set(0.5, 0.03, 0.3);
+      g.add(mouse);
+      const wheel = new T.Mesh(new T.CylinderGeometry(0.009, 0.009, 0.022, 10), rubber);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(0.5, 0.048, 0.255);
+      g.add(wheel);
+      const padMouse = new T.Mesh(roundedBoxGeo(0.3, 0.006, 0.24, 0.012, 2), mat(0x2f6d8c, { roughness: 0.9 }));
+      padMouse.position.set(0.5, 0.016, 0.3);
+      g.add(padMouse);
+
+      // 받침대
+      const foot = new T.Mesh(roundedBoxGeo(0.5, 0.026, 0.28, 0.012, 2), alu);
+      foot.position.set(0, 0.03, -0.02);
+      g.add(foot);
+      const footPlate = new T.Mesh(roundedBoxGeo(0.44, 0.008, 0.22, 0.01, 2), mat(0x8d97a4, { metalness: 0.7, roughness: 0.35 }));
+      footPlate.position.set(0, 0.045, -0.02);
+      g.add(footPlate);
+      const neck = new T.Mesh(roundedBoxGeo(0.115, 0.33, 0.085, 0.02, 2), shellTop);
+      neck.position.set(0, 0.2, -0.03);
+      g.add(neck);
+      const neckSlot = new T.Mesh(roundedBoxGeo(0.045, 0.18, 0.02, 0.01, 2), mat(0x161a21, { roughness: 0.8 }));
+      neckSlot.position.set(0, 0.2, 0.014);
+      g.add(neckSlot);
+      const hinge = new T.Mesh(new T.CylinderGeometry(0.052, 0.052, 0.17, 16), mat(0x9aa4b2, { metalness: 0.75, roughness: 0.3 }));
+      hinge.rotation.z = Math.PI / 2;
+      hinge.position.set(0, 0.375, -0.035);
+      g.add(hinge);
+
+      // 본체 (슬림 베젤)
+      const bodyY = 0.76;
+      const backBulge = new T.Mesh(roundedBoxGeo(0.94, 0.52, 0.06, 0.03, 3), mat(0x232830, { roughness: 0.6, metalness: 0.15 }));
+      backBulge.position.set(0, bodyY, -0.045);
+      g.add(backBulge);
+      const body = new T.Mesh(roundedBoxGeo(1.19, 0.72, 0.055, 0.024, 3), shell);
+      body.position.set(0, bodyY, 0);
+      g.add(body);
+      const bezel = new T.Mesh(roundedBoxGeo(1.155, 0.685, 0.008, 0.018, 2), shellTop);
+      bezel.position.set(0, bodyY, 0.03);
+      g.add(bezel);
+
+      // 화면
+      const monTex = screenTexture('monitor');
+      const screenMat = new T.MeshStandardMaterial({
+        map: monTex,
+        emissive: 0xffffff,
+        emissiveMap: monTex,
+        emissiveIntensity: 0.55,
+        roughness: 0.28,
+        metalness: 0.0,
+      });
+      const screen = new T.Mesh(new T.PlaneGeometry(1.075, 0.605), screenMat);
+      screen.position.set(0, bodyY + 0.018, 0.0355);
       g.add(screen);
-      const led = new T.Mesh(new T.SphereGeometry(0.012, 8, 8), new T.MeshBasicMaterial({ color: 0x7fe0a0 }));
-      led.position.set(0.42, 0.33, 0.04);
+      const glassSheen = new T.Mesh(
+        new T.PlaneGeometry(1.075, 0.605),
+        new T.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0.06, depthWrite: false })
+      );
+      glassSheen.position.set(0, bodyY + 0.018, 0.037);
+      g.add(glassSheen);
+
+      // 하단 턱 + 로고 + LED
+      const chin = new T.Mesh(roundedBoxGeo(0.34, 0.05, 0.01, 0.012, 2), mat(0x1a1e25, { roughness: 0.7 }));
+      chin.position.set(0, bodyY - 0.315, 0.033);
+      g.add(chin);
+      const brand = new T.Mesh(
+        new T.PlaneGeometry(0.26, 0.045),
+        new T.MeshStandardMaterial({ map: labelTexture('OFFICE 27', { fontSize: 76, w: 440, h: 120, bg: '#1a1e25', border: '#2c333d', color: '#cfd8e6' }), transparent: true, roughness: 0.8 })
+      );
+      brand.position.set(-0.34, bodyY - 0.318, 0.036);
+      g.add(brand);
+      const led = new T.Mesh(new T.SphereGeometry(0.009, 10, 8), new T.MeshBasicMaterial({ color: 0x6ef0a8 }));
+      led.position.set(0.46, bodyY - 0.318, 0.036);
       g.add(led);
+
+      const crackGroup = new T.Group();
+      crackGroup.position.set(0, bodyY + 0.018, 0.038);
+      g.add(crackGroup);
+
       addShadow(g);
       return {
         id: 'monitor',
         name: '모니터',
         group: g,
+        body,
+        screen,
+        screenMat,
+        screenTex: monTex,
+        crackGroup,
+        screenCenter: new T.Vector3(0, bodyY + 0.018, 0.038),
         wobble: 0,
         hits: 0,
-        bounds: { xMin: -0.47, xMax: 0.47, yMin: 0.33, yMax: 0.93 },
-        tagY: 0.86,
-        palette: [0xf4f6fa, 0xd6e2f2, 0x8fa4bd, 0x3c4a5e],
+        cracks: [],
+        dents: [],
+        bounds: { xMin: -0.54, xMax: 0.54, yMin: 0.3, yMax: 1.12 },
+        tagY: 1.0,
+        palette: [0x2b313c, 0xdfe7f2, 0x8fa4bd, 0xffffff],
         material: 'plastic',
       };
     }
@@ -1099,90 +1520,230 @@ window.Scene3D = (function () {
       };
     }
 
-    function buildPdfBox() {
-      const g = new T.Group();
-      const card = mat(0xdcb98d, { roughness: 0.95 });
-      const box = new T.Mesh(roundedBoxGeo(0.74, 0.52, 0.6, 0.045, 3), card);
-      box.position.y = 0.26;
-      g.add(box);
-      const flap = new T.Mesh(roundedBoxGeo(0.74, 0.03, 0.16, 0.02, 2), mat(0xc9a476, { roughness: 0.95 }));
-      flap.position.set(0, 0.525, -0.2);
-      flap.rotation.x = -0.25;
-      g.add(flap);
-      const tape = new T.Mesh(new T.PlaneGeometry(0.1, 0.6), mat(0xf3e6c8, { roughness: 0.9, transparent: true, opacity: 0.85 }));
-      tape.rotation.x = -Math.PI / 2;
-      tape.position.set(0.1, 0.527, 0);
-      g.add(tape);
-      const label = new T.Mesh(
-        new T.PlaneGeometry(0.44, 0.27),
-        new T.MeshStandardMaterial({ map: screenTexture('box'), roughness: 0.9 })
-      );
-      label.position.set(0, 0.3, 0.301);
-      g.add(label);
-      for (let i = 0; i < 4; i++) {
-        const paper = new T.Mesh(new T.PlaneGeometry(0.4, 0.28), mat(0xffffff, { roughness: 0.95, side: T.DoubleSide }));
-        paper.position.set(rand(-0.12, 0.12), 0.55 + i * 0.008, rand(-0.16, 0.1));
-        paper.rotation.set(rand(-0.3, 0.3), rand(-0.5, 0.5), rand(-0.2, 0.2));
-        g.add(paper);
+    /* ── 샌드백: 복싱 체육관 헤비백 (레드/블랙 투톤 · 스티칭 · 체인 4갈래) ── */
+    function heavyBagTexture() {
+      const W = 1024;
+      const H = 1024;
+      const { c, g } = canvas2d(768, 768);
+      g.scale(768 / W, 768 / H);
+      // 진한 레드 가죽 바탕
+      const red = g.createLinearGradient(0, 170, 0, 880);
+      red.addColorStop(0, '#8e1c16');
+      red.addColorStop(0.28, '#b12a20');
+      red.addColorStop(0.55, '#a5241b');
+      red.addColorStop(0.8, '#8d1d16');
+      red.addColorStop(1, '#741611');
+      g.fillStyle = red;
+      g.fillRect(0, 0, W, H);
+      // 위아래 블랙 캡
+      g.fillStyle = '#1b1c21';
+      g.fillRect(0, 0, W, 176);
+      g.fillRect(0, 872, W, 152);
+      // 가죽 결
+      for (let i = 0; i < 2600; i++) {
+        const x = Math.random() * W;
+        const y = Math.random() * H;
+        const r = Math.random() * 2.4 + 0.4;
+        g.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.13)' : 'rgba(255,255,255,0.05)';
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
       }
-      addShadow(g);
-      return {
-        id: 'pdfbox',
-        name: '서류박스',
-        group: g,
-        wobble: 0,
-        hits: 0,
-        bounds: { xMin: -0.34, xMax: 0.34, yMin: 0.03, yMax: 0.55 },
-        tagY: 0.44,
-        palette: [0xdcb98d, 0xc9a476, 0xffffff, 0xf3e6c8],
-        material: 'paper',
+      // 세로 이음새 4개 + 스티칭
+      for (let i = 0; i < 4; i++) {
+        const x = i * 256 + 128;
+        g.strokeStyle = 'rgba(0,0,0,0.3)';
+        g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.lineTo(x, H);
+        g.stroke();
+        g.strokeStyle = 'rgba(244,224,178,0.5)';
+        g.lineWidth = 3;
+        g.setLineDash([9, 10]);
+        [-15, 15].forEach((dx) => {
+          g.beginPath();
+          g.moveTo(x + dx, 0);
+          g.lineTo(x + dx, H);
+          g.stroke();
+        });
+        g.setLineDash([]);
+      }
+      // 가로 스티칭 링
+      [176, 470, 574, 872].forEach((y, i) => {
+        g.strokeStyle = i % 2 ? 'rgba(244,224,178,0.55)' : 'rgba(246,232,196,0.42)';
+        g.lineWidth = 8;
+        g.setLineDash([14, 12]);
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(W, y);
+        g.stroke();
+        g.setLineDash([]);
+      });
+      // 흰 로고 띠 (원통 한가운데)
+      g.fillStyle = '#f6f1e2';
+      g.fillRect(0, 470, W, 104);
+      g.fillStyle = 'rgba(0,0,0,0.14)';
+      g.fillRect(0, 470, W, 7);
+      g.fillRect(0, 567, W, 7);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const seamText = (txt, y, size, color) => {
+        g.fillStyle = color;
+        g.font = `900 ${size}px ${KFONT}`;
+        [0, 1024, 512].forEach((x) => g.fillText(txt, x, y));
       };
+      seamText('PUNCH', 521, 62, '#a5241b');
+      seamText('KO', 700, 56, '#f2ddb2');
+      g.textAlign = 'left';
+      g.textBaseline = 'alphabetic';
+      return texFrom(c);
     }
 
     function buildSandbag() {
       const g = new T.Group();
-      const beamMat = mat(0xa9794f, { roughness: 0.85 });
-      const beam = new T.Mesh(roundedBoxGeo(1.7, 0.12, 0.14, 0.04, 2), beamMat);
-      beam.position.set(0, 2.42, -0.55);
-      beam.castShadow = true;
-      g.add(beam);
-      [-0.78, 0.78].forEach((x) => {
-        const post = new T.Mesh(new T.CylinderGeometry(0.06, 0.075, 2.4, 12), beamMat);
-        post.position.set(x, 1.2, -0.55);
-        post.castShadow = true;
-        g.add(post);
+      const steel = mat(0x4d545e, { metalness: 0.85, roughness: 0.32, envMapIntensity: 1.2 });
+      const steelDark = mat(0x33383f, { metalness: 0.8, roughness: 0.4 });
+      const chainMat = mat(0xb8c1cc, { metalness: 0.92, roughness: 0.24, envMapIntensity: 1.6 });
+      const leather = new T.MeshStandardMaterial({
+        map: heavyBagTexture(),
+        roughness: 0.56,
+        metalness: 0.03,
+        envMapIntensity: 0.45,
       });
+      const rubber = mat(0x1a1b1f, { roughness: 0.85 });
+
+      // 천장 빔 마운트
+      const beam = new T.Mesh(roundedBoxGeo(2.16, 0.13, 0.17, 0.03, 2), steel);
+      beam.position.set(0, 2.52, -0.55);
+      g.add(beam);
+      const flange = new T.Mesh(roundedBoxGeo(2.26, 0.035, 0.24, 0.012, 2), steelDark);
+      flange.position.set(0, 2.6, -0.55);
+      g.add(flange);
+      [-0.86, 0.86].forEach((x) => {
+        const bracket = new T.Mesh(roundedBoxGeo(0.12, 0.26, 0.2, 0.02, 2), steelDark);
+        bracket.position.set(x, 2.72, -0.55);
+        g.add(bracket);
+        const bolt1 = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, 0.03, 8), chainMat);
+        bolt1.rotation.x = Math.PI / 2;
+        bolt1.position.set(x, 2.72, -0.44);
+        g.add(bolt1);
+      });
+
       const swing = new T.Group();
-      swing.position.set(0, 2.36, -0.55);
+      swing.position.set(0, 2.5, -0.55);
       g.add(swing);
-      const chain = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.72, 8), mat(0xb9c2cc, { metalness: 0.8, roughness: 0.3 }));
-      chain.position.y = -0.36;
-      swing.add(chain);
-      const bagBody = new T.Mesh(new T.CapsuleGeometry(0.26, 0.62, 10, 20), mat(0x8b4a3f, { roughness: 0.85 }));
-      bagBody.position.y = -1.1;
+
+      // 카라비너 + 상단 마운트 플레이트
+      const plate = new T.Mesh(roundedBoxGeo(0.2, 0.05, 0.16, 0.015, 2), steelDark);
+      plate.position.set(0, -0.03, 0);
+      swing.add(plate);
+      const carab = new T.Mesh(new T.TorusGeometry(0.038, 0.011, 6, 18), chainMat);
+      carab.position.set(0, -0.12, 0);
+      swing.add(carab);
+      const carabGate = new T.Mesh(new T.CylinderGeometry(0.009, 0.009, 0.06, 8), chainMat);
+      carabGate.position.set(0.03, -0.12, 0);
+      carabGate.rotation.z = 0.2;
+      swing.add(carabGate);
+
+      const chainLink = (() => {
+        const geo = new T.TorusGeometry(0.019, 0.0058, 5, 10);
+        const q = new T.Quaternion();
+        return { geo, q };
+      })();
+      function makeChain(ax, ay, az, bx, by, bz, links) {
+        const a = new T.Vector3(ax, ay, az);
+        const b = new T.Vector3(bx, by, bz);
+        const dir = b.clone().sub(a);
+        const len = dir.length();
+        dir.normalize();
+        const baseQ = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), dir);
+        const grp = new T.Group();
+        for (let i = 0; i < links; i++) {
+          const link = new T.Mesh(chainLink.geo, chainMat);
+          link.position.copy(a).addScaledVector(dir, (len / links) * (i + 0.5));
+          link.quaternion.copy(baseQ);
+          if (i % 2) link.rotateZ(Math.PI / 2);
+          link.castShadow = true;
+          grp.add(link);
+        }
+        return grp;
+      }
+      swing.add(makeChain(0, -0.15, 0, 0, -0.62, 0, 9));
+      [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]].forEach(([x, z]) => {
+        swing.add(makeChain(0, -0.62, 0, x, -0.8, z, 6));
+      });
+      const topRing = new T.Mesh(new T.TorusGeometry(0.055, 0.014, 6, 20), chainMat);
+      topRing.position.set(0, -0.62, 0);
+      topRing.rotation.x = Math.PI / 2;
+      swing.add(topRing);
+
+      // 가죽 상단 캡 (체인 연결부)
+      const cap = new T.Mesh(new T.CylinderGeometry(0.15, 0.235, 0.1, 24), rubber);
+      cap.position.set(0, -0.82, 0);
+      swing.add(cap);
+      const capRing = new T.Mesh(new T.TorusGeometry(0.17, 0.012, 6, 24), steelDark);
+      capRing.rotation.x = Math.PI / 2;
+      capRing.position.set(0, -0.77, 0);
+      swing.add(capRing);
+
+      // 본체 — 정점을 직접 눌러 팬 흔적을 만드는 변형 가능한 가죽 바디
+      const R = 0.27;
+      const BH = 1.24;
+      const prof = [];
+      prof.push(new T.Vector2(0.001, -BH / 2));
+      prof.push(new T.Vector2(R * 0.52, -BH / 2 + 0.006));
+      prof.push(new T.Vector2(R * 0.88, -BH / 2 + 0.03));
+      for (let i = 1; i <= 12; i++) {
+        const t = i / 12;
+        const bulge = 0.93 + 0.07 * Math.sin(t * Math.PI);
+        prof.push(new T.Vector2(R * bulge, -BH / 2 + 0.03 + t * (BH - 0.06)));
+      }
+      prof.push(new T.Vector2(R * 0.88, BH / 2 - 0.03));
+      prof.push(new T.Vector2(R * 0.52, BH / 2 - 0.006));
+      prof.push(new T.Vector2(0.001, BH / 2));
+      const bagGeo = new T.LatheGeometry(prof, 32);
+      const bagBody = new T.Mesh(bagGeo, leather);
+      bagBody.position.set(0, -1.44, 0);
       swing.add(bagBody);
-      const band = new T.Mesh(new T.CylinderGeometry(0.265, 0.265, 0.08, 20), mat(0x6f382f, { roughness: 0.8 }));
-      band.position.y = -0.82;
-      swing.add(band);
-      const band2 = band.clone();
-      band2.position.y = -1.4;
-      swing.add(band2);
-      const ring = new T.Mesh(new T.TorusGeometry(0.09, 0.018, 8, 18), mat(0xb9c2cc, { metalness: 0.8, roughness: 0.3 }));
-      ring.position.y = -0.7;
-      ring.rotation.x = Math.PI / 2;
-      swing.add(ring);
+
+      const baseAttr = bagGeo.attributes.position;
+      const bagBase = new Float32Array(baseAttr.array.length);
+      bagBase.set(baseAttr.array);
+
+      // 상단 가죽 칼라 (체인 연결부)
+      const collar = new T.Mesh(new T.CylinderGeometry(0.215, 0.262, 0.14, 28), rubber);
+      collar.position.set(0, -0.77, 0);
+      swing.add(collar);
+      const collarRing = new T.Mesh(new T.TorusGeometry(0.238, 0.012, 6, 28), steelDark);
+      collarRing.rotation.x = Math.PI / 2;
+      collarRing.position.set(0, -0.84, 0);
+      swing.add(collarRing);
+
+      // 바닥 D링 + 스트랩
+      const bottomStrap = new T.Mesh(new T.TorusGeometry(0.045, 0.011, 6, 18), steelDark);
+      bottomStrap.position.set(0, -2.06, 0);
+      bottomStrap.rotation.x = Math.PI / 2;
+      swing.add(bottomStrap);
+
       addShadow(swing);
+      g.traverse((n) => {
+        if (n.isMesh) n.castShadow = true;
+      });
       return {
         id: 'sandbag',
         name: '샌드백',
         group: g,
         swing,
-        pend: { a: 0, v: 0 },
+        bagBody,
+        bagBase,
+        dents: [],
+        pend: { a: 0, v: 0, b: 0, vb: 0 },
         wobble: 0,
         hits: 0,
-        bounds: { xMin: -0.26, xMax: 0.26, yMin: 0.72, yMax: 1.88 },
-        tagY: 1.7,
-        palette: [0x8b4a3f, 0x6f382f, 0xd9a26a],
+        bounds: { xMin: -0.29, xMax: 0.29, yMin: 0.5, yMax: 1.62 },
+        tagY: 1.82,
+        palette: [0xb8322a, 0x1d1e23, 0xf8f4e8, 0xb8c1cc],
         material: 'leather',
       };
     }
@@ -1194,7 +1755,6 @@ window.Scene3D = (function () {
       plates: buildPlates,
       printer: buildPrinter,
       phone: buildPhone,
-      pdfbox: buildPdfBox,
       sandbag: buildSandbag,
     });
 
@@ -1220,6 +1780,174 @@ window.Scene3D = (function () {
       geo.computeVertexNormals();
       return geo;
     })();
+    const shardGeoB = (function () {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute([-0.04, 0.05, 0.006, 0.05, 0.03, 0, 0.01, -0.06, -0.004], 3));
+      geo.computeVertexNormals();
+      return geo;
+    })();
+
+    /* ── 날카로운 거미줄 균열 텍스처 (굵고 선명한 백색) ── */
+    function crackTexture(variant) {
+      const SZ = 512;
+      const { c, g } = canvas2d(SZ, SZ);
+      g.clearRect(0, 0, SZ, SZ);
+      const cx = SZ / 2;
+      const cy = SZ / 2;
+      const holeR = 18 + variant * 2;
+      const nRays = 9 + variant;
+      const rays = [];
+      for (let i = 0; i < nRays; i++) {
+        const a = (i / nRays) * Math.PI * 2 + rand(-0.12, 0.12);
+        const pts = [];
+        let r = holeR;
+        let ang = a;
+        for (let k = 0; k < 3; k++) {
+          r += [62, 52, 44][k] * rand(0.75, 1.25);
+          ang += rand(-0.15, 0.18);
+          pts.push({ x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r });
+        }
+        rays.push({ pts, a });
+      }
+      // 충격부 주변의 은은한 압축 얼룩 (흰 균열이 배경 위에서도 또렷하게)
+      const halo = g.createRadialGradient(cx, cy, 10, cx, cy, 200);
+      halo.addColorStop(0, 'rgba(96,124,150,0.22)');
+      halo.addColorStop(0.45, 'rgba(112,140,166,0.12)');
+      halo.addColorStop(1, 'rgba(140,166,190,0)');
+      g.fillStyle = halo;
+      g.beginPath();
+      g.arc(cx, cy, 200, 0, Math.PI * 2);
+      g.fill();
+      // 유리판이 갈라진 느낌: 방사형 균열 + 고리 균열
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.save();
+      g.shadowColor = 'rgba(34,52,72,0.45)';
+      g.shadowBlur = 2;
+      rays.forEach((ray, ri) => {
+        let prev = { x: cx + Math.cos(ray.a) * holeR, y: cy + Math.sin(ray.a) * holeR };
+        ray.pts.forEach((p, i) => {
+          g.beginPath();
+          g.moveTo(prev.x, prev.y);
+          g.lineTo(p.x, p.y);
+          g.strokeStyle = 'rgba(255,255,255,0.98)';
+          g.lineWidth = 7 - i * 2;
+          g.stroke();
+          g.strokeStyle = 'rgba(74,98,124,0.7)';
+          g.lineWidth = 3 - i * 0.6;
+          g.stroke();
+          // 잔가지
+          if (i >= 1) {
+            const d = Math.atan2(p.y - prev.y, p.x - prev.x);
+            g.beginPath();
+            g.moveTo(prev.x + (p.x - prev.x) * 0.55, prev.y + (p.y - prev.y) * 0.55);
+            const ba = d + (Math.random() > 0.5 ? 1 : -1) * rand(0.5, 0.9);
+            const bl = rand(18, 46);
+            g.lineTo(prev.x + (p.x - prev.x) * 0.55 + Math.cos(ba) * bl, prev.y + (p.y - prev.y) * 0.55 + Math.sin(ba) * bl);
+            g.lineWidth = 2.6;
+            g.strokeStyle = 'rgba(255,255,255,0.85)';
+            g.stroke();
+          }
+          prev = p;
+        });
+      });
+      for (let ring = 0; ring < 3; ring++) {
+        g.beginPath();
+        rays.forEach((ray, i) => {
+          const p = ray.pts[Math.min(ray.pts.length - 1, ring)];
+          const nx = cx + (p.x - cx) * rand(0.94, 1.04);
+          const ny = cy + (p.y - cy) * rand(0.94, 1.04);
+          if (i === 0) g.moveTo(nx, ny);
+          else g.lineTo(nx, ny);
+        });
+        g.closePath();
+        g.strokeStyle = `rgba(255,255,255,${0.85 - ring * 0.2})`;
+        g.lineWidth = 4.5 - ring;
+        g.stroke();
+      }
+      g.restore();
+      // 맞은 구멍
+      g.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const a = (i / 36) * Math.PI * 2;
+        const rr = holeR * (0.62 + Math.sin(a * 4 + variant) * 0.2 + Math.cos(a * 7) * 0.12);
+        const x = cx + Math.cos(a) * rr;
+        const y = cy + Math.sin(a) * rr;
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.closePath();
+      g.fillStyle = 'rgba(62,84,104,0.42)';
+      g.fill();
+      g.strokeStyle = 'rgba(255,255,255,1)';
+      g.lineWidth = 5;
+      g.stroke();
+      const tex = texFrom(c);
+      tex.minFilter = T.LinearFilter;
+      tex.magFilter = T.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.userData.shared = true;
+      return tex;
+    }
+    const CRACKS = [crackTexture(0), crackTexture(1), crackTexture(2)];
+    const crackMats = CRACKS.map((t) => {
+      const m = new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.98, side: T.DoubleSide });
+      m.userData.shared = true;
+      return m;
+    });
+
+    /* ── 액정 번짐(검은 잉크) 텍스처 ── */
+    const lcdTex = (function () {
+      const SZ = 256;
+      const { c, g } = canvas2d(SZ, SZ);
+      g.clearRect(0, 0, SZ, SZ);
+      for (let i = 0; i < 9; i++) {
+        const r = rand(28, 70);
+        const x = 128 + rand(-34, 34);
+        const y = 128 + rand(-34, 34);
+        const gr = g.createRadialGradient(x, y, 2, x, y, r);
+        gr.addColorStop(0, 'rgba(6,10,18,0.92)');
+        gr.addColorStop(0.62, 'rgba(12,18,32,0.72)');
+        gr.addColorStop(1, 'rgba(20,30,55,0)');
+        g.fillStyle = gr;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+      }
+      // 보랏빛 번짐 가장자리
+      g.strokeStyle = 'rgba(120,80,200,0.25)';
+      g.lineWidth = 8;
+      g.beginPath();
+      g.arc(128, 128, 78, 0, Math.PI * 2);
+      g.stroke();
+      const tex = texFrom(c);
+      tex.userData.shared = true;
+      return tex;
+    })();
+    const lcdMats = [0, 1, 2, 3].map((i) => {
+      const m = new T.MeshBasicMaterial({ map: lcdTex, transparent: true, depthWrite: false, opacity: 0.8, color: i % 2 ? 0xbfcaff : 0xffffff });
+      m.userData.shared = true;
+      return m;
+    });
+
+    /* ── RGB 글리치 스캔라인 ── */
+    const scanTex = (function () {
+      const { c, g } = canvas2d(256, 256);
+      g.clearRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 4) {
+        g.fillStyle = y % 12 === 0 ? 'rgba(0,255,180,0.35)' : 'rgba(255,0,120,0.22)';
+        g.fillRect(0, y, 256, 2);
+      }
+      for (let i = 0; i < 9; i++) {
+        g.fillStyle = pick(['rgba(0,200,255,0.5)', 'rgba(255,60,180,0.45)', 'rgba(255,255,255,0.5)']);
+        g.fillRect(rand(0, 120), rand(0, 250), rand(40, 140), rand(2, 7));
+      }
+      const tex = texFrom(c);
+      tex.userData.shared = true;
+      return tex;
+    })();
+    const scanMat = new T.MeshBasicMaterial({ map: scanTex, transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+    scanMat.userData.shared = true;
 
     const planeGeo = new T.PlaneGeometry(1, 1);
     const boxGeo = new T.BoxGeometry(1, 1, 1);
@@ -1235,7 +1963,7 @@ window.Scene3D = (function () {
     }
 
     function addFx(o) {
-      if (fx.length > 260) return;
+      if (fx.length > 520) return;
       fx.push(o);
       fxGroup.add(o.obj);
     }
@@ -1309,19 +2037,23 @@ window.Scene3D = (function () {
           new T.MeshStandardMaterial({
             color: col,
             transparent: true,
-            opacity: 0.6,
-            roughness: 0.12,
-            metalness: 0.15,
+            opacity: 0.9,
+            roughness: 0.06,
+            metalness: 0.3,
+            emissive: 0xbfeaff,
+            emissiveIntensity: 0.38,
+            envMapIntensity: 2.6,
             side: T.DoubleSide,
             depthWrite: false,
           })
         );
-        const mesh = new T.Mesh(shardGeo, m);
-        const s = rand(0.4, 1.15) * (power ? 1.25 : 1);
+        const mesh = new T.Mesh(i % 2 ? shardGeoB : shardGeo, m);
+        const s = rand(0.45, 1.2) * (power ? 1.3 : 1);
         mesh.scale.setScalar(s);
         mesh.position.copy(pos);
         mesh.position.x += rand(-0.2, 0.2);
         mesh.position.y += rand(-0.2, 0.2);
+        mesh.position.z += rand(-0.08, 0.16);
         const a = rand(0, Math.PI * 2);
         addFx({
           obj: mesh,
@@ -1334,6 +2066,153 @@ window.Scene3D = (function () {
           bounce: 0.42,
         });
       }
+    }
+
+    /* ── 유리 대폭발: 수백 개 3D 파편 + 반짝임 ── */
+    function glassBurst(pos, colors, n) {
+      const total = n || 190;
+      for (let i = 0; i < total; i++) {
+        const col = pick(colors);
+        const m = cached('shard' + col, () =>
+          new T.MeshStandardMaterial({
+            color: col,
+            transparent: true,
+            opacity: 0.9,
+            roughness: 0.06,
+            metalness: 0.3,
+            emissive: 0xbfeaff,
+            emissiveIntensity: 0.38,
+            envMapIntensity: 2.6,
+            side: T.DoubleSide,
+            depthWrite: false,
+          })
+        );
+        const mesh = new T.Mesh(i % 2 ? shardGeoB : shardGeo, m);
+        const big = Math.random() < 0.22;
+        mesh.scale.setScalar(big ? rand(1.1, 2.1) : rand(0.28, 0.95));
+        // 패널 전체에 흩어놓고 바깥으로 터짐
+        const ox = rand(-0.62, 0.62);
+        const oy = rand(-0.6, 0.62);
+        mesh.position.set(pos.x + ox, pos.y + oy, pos.z + rand(0, 0.05));
+        const a = rand(0, Math.PI * 2);
+        const out = rand(0.2, 1.6);
+        addFx({
+          obj: mesh,
+          vel: new T.Vector3(
+            Math.cos(a) * out + ox * 1.5,
+            rand(-0.4, 1.8) + oy * 1.2,
+            rand(0.8, 3.4)
+          ),
+          rot: new T.Vector3(rand(-14, 14), rand(-14, 14), rand(-14, 14)),
+          grav: -8.5,
+          life: rand(2.4, 4.8),
+          age: 0,
+          type: 'shard',
+          bounce: 0.34,
+        });
+      }
+    }
+
+    /* ── 유리 가루 / 파편 부스러기 ── */
+    function glassDust(pos, normal, n, power) {
+      const nn = (normal || new T.Vector3(0, 0, 1)).clone().normalize();
+      for (let i = 0; i < n; i++) {
+        const m = new T.SpriteMaterial({
+          map: dotTex,
+          color: pick([0xffffff, 0xdff6ff, 0xbfe9ff]),
+          transparent: true,
+          opacity: 0.9,
+          depthWrite: false,
+          blending: T.AdditiveBlending,
+        });
+        const s = new T.Sprite(m);
+        s.position.copy(pos);
+        s.scale.setScalar(rand(0.008, 0.026) * (power ? 1.4 : 1));
+        const a = rand(0, Math.PI * 2);
+        const sp = rand(0.9, 3.2) * (power ? 1.3 : 1);
+        addFx({
+          obj: s,
+          vel: new T.Vector3(Math.cos(a) * sp + nn.x * 1.2, Math.sin(a) * sp + rand(0.3, 1.6), rand(0.6, 2.4)),
+          grav: -7,
+          life: rand(0.25, 0.65),
+          age: 0,
+          type: 'spark',
+        });
+      }
+      for (let i = 0; i < Math.max(4, n * 0.45); i++) {
+        const col = pick([0xe8fbff, 0xffffff, 0xcdeefb]);
+        const m = cached('shard' + col, () =>
+          new T.MeshStandardMaterial({
+            color: col,
+            transparent: true,
+            opacity: 0.8,
+            roughness: 0.06,
+            metalness: 0.3,
+            emissive: 0x9fe0ff,
+            emissiveIntensity: 0.3,
+            side: T.DoubleSide,
+            depthWrite: false,
+          })
+        );
+        const mesh = new T.Mesh(i % 2 ? shardGeoB : shardGeo, m);
+        mesh.scale.setScalar(rand(0.16, 0.5));
+        mesh.position.copy(pos);
+        mesh.position.addScaledVector(nn, 0.03);
+        const a = rand(0, Math.PI * 2);
+        addFx({
+          obj: mesh,
+          vel: new T.Vector3(Math.cos(a) * rand(0.3, 1.6) + nn.x * 0.9, Math.sin(a) * rand(0.3, 1.5) + 0.5, rand(0.4, 1.6)),
+          rot: new T.Vector3(rand(-16, 16), rand(-16, 16), rand(-16, 16)),
+          grav: -9,
+          life: rand(0.7, 1.6),
+          age: 0,
+          type: 'shard',
+          bounce: 0.4,
+        });
+      }
+    }
+
+    /* ── 가죽/초크 먼지 ── */
+    function dust(pos, normal, n, power) {
+      const nn = (normal || new T.Vector3(0, 0, 1)).clone().normalize();
+      for (let i = 0; i < n; i++) {
+        const m = new T.SpriteMaterial({
+          map: dotTex,
+          color: pick([0xe3d3b4, 0xcdbb9c, 0xf0e4cd, 0xbfae90]),
+          transparent: true,
+          opacity: 0.9,
+          depthWrite: false,
+          blending: T.NormalBlending,
+        });
+        const s = new T.Sprite(m);
+        s.position.copy(pos);
+        s.position.addScaledVector(nn, 0.05);
+        s.scale.setScalar(rand(0.11, 0.3) * (power ? 1.35 : 1));
+        addFx({
+          obj: s,
+          vel: new T.Vector3(nn.x * rand(0.5, 1.8) + rand(-0.35, 0.35), nn.y * rand(0.4, 1.2) + rand(0.2, 0.9), nn.z * rand(0.6, 2.0)),
+          life: rand(0.5, 1.05),
+          age: 0,
+          grow: rand(0.5, 1.3),
+          type: 'dust',
+        });
+      }
+    }
+
+    /* ── 전기 스파크 아크 ── */
+    function sparkArc(pos, normal, color) {
+      const pts = [];
+      const nn = (normal || new T.Vector3(0, 0, 1)).clone().normalize();
+      let p = pos.clone().addScaledVector(nn, 0.03);
+      for (let i = 0; i < 7; i++) {
+        const q = p.clone().add(new T.Vector3(rand(-0.09, 0.09), rand(-0.09, 0.09), rand(0.0, 0.06)));
+        pts.push(p.x, p.y, p.z, q.x, q.y, q.z);
+        p = q;
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+      const mesh = new T.LineSegments(geo, new T.LineBasicMaterial({ color, transparent: true, opacity: 1, blending: T.AdditiveBlending, depthWrite: false }));
+      addFx({ obj: mesh, life: rand(0.1, 0.22), age: 0, type: 'arc' });
     }
 
     function fragments(pos, colorsTint, n) {
@@ -1371,6 +2250,14 @@ window.Scene3D = (function () {
       addFx({ obj: mesh, type: 'ring', life: 0.46, age: 0, to: radius, width: width || 1 });
     }
 
+    function flash(pos, color, size, life) {
+      const m = new T.SpriteMaterial({ map: dotTex, color: color || 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, blending: T.AdditiveBlending });
+      const sp = new T.Sprite(m);
+      sp.position.copy(pos);
+      sp.scale.setScalar((size || 1.2) * 1.4);
+      addFx({ obj: sp, life: life || 0.18, age: 0, type: 'flash' });
+    }
+
     function updateFx(dt) {
       for (let i = fx.length - 1; i >= 0; i--) {
         const f = fx[i];
@@ -1385,14 +2272,14 @@ window.Scene3D = (function () {
               m.dispose();
             });
           }
-          if (f.obj.geometry && f.obj.geometry !== shardGeo && f.obj.geometry !== planeGeo && f.obj.geometry !== boxGeo) f.obj.geometry.dispose();
+          if (f.obj.geometry && f.obj.geometry !== shardGeo && f.obj.geometry !== shardGeoB && f.obj.geometry !== planeGeo && f.obj.geometry !== boxGeo) f.obj.geometry.dispose();
           fx.splice(i, 1);
           continue;
         }
         const k = f.age / f.life;
         if (f.type === 'ring') {
           const e = easeOut(k);
-          f.obj.scale.setScalar(lerp(0.05, f.to * 2, e));
+          f.obj.scale.setScalar(lerp(0.04, f.to, e));
           f.obj.material.opacity = 0.34 * (1 - k) * (1 - k);
           continue;
         }
@@ -1416,6 +2303,14 @@ window.Scene3D = (function () {
         if (f.type === 'puff') {
           f.obj.material.opacity = 0.55 * (1 - k) * (1 - k);
           f.obj.scale.setScalar(f.obj.scale.x + f.grow * dt);
+        } else if (f.type === 'dust') {
+          f.obj.material.opacity = 0.9 * (1 - k) * (1 - k * 0.4);
+          f.obj.scale.setScalar(f.obj.scale.x + f.grow * dt);
+        } else if (f.type === 'arc') {
+          f.obj.material.opacity = Math.random() > 0.4 ? 1 - k : 0.15;
+        } else if (f.type === 'flash') {
+          f.obj.material.opacity = 0.7 * Math.pow(1 - k, 1.8);
+          f.obj.scale.setScalar(f.obj.scale.x * (1 + dt * 1.6));
         } else if (f.type === 'spark') {
           f.obj.material.opacity = Math.max(0, 1 - k * 1.4);
           f.obj.scale.multiplyScalar(1 - dt * 0.8);
@@ -1618,6 +2513,45 @@ window.Scene3D = (function () {
       return g;
     }
 
+    function buildGolf() {
+      const g = new T.Group();
+      const shaft = new T.Mesh(new T.CylinderGeometry(0.011, 0.017, 1.0, 12), mat(0xc6cedb, { metalness: 0.88, roughness: 0.2 }));
+      shaft.position.y = 0.55;
+      g.add(shaft);
+      const grip = new T.Mesh(new T.CylinderGeometry(0.024, 0.02, 0.28, 14), mat(0x23262c, { roughness: 0.86 }));
+      grip.position.y = 0.92;
+      g.add(grip);
+      for (let i = 0; i < 6; i++) {
+        const wrap = new T.Mesh(new T.TorusGeometry(0.024, 0.0025, 5, 14), mat(0x3a3f48, { roughness: 0.9 }));
+        wrap.rotation.x = Math.PI / 2;
+        wrap.position.y = 0.82 + i * 0.038;
+        g.add(wrap);
+      }
+      const ferrule = new T.Mesh(new T.CylinderGeometry(0.019, 0.023, 0.05, 12), mat(0x1a1c21, { roughness: 0.7 }));
+      ferrule.position.y = 0.06;
+      g.add(ferrule);
+      // 드라이버 헤드
+      const head = new T.Group();
+      head.position.set(0, 0.02, 0.035);
+      head.rotation.z = -0.22;
+      const crownMat = mat(0x24395e, { metalness: 0.72, roughness: 0.22, envMapIntensity: 1.6 });
+      const crown = new T.Mesh(new T.SphereGeometry(0.085, 22, 16), crownMat);
+      crown.scale.set(1.62, 0.82, 1.2);
+      head.add(crown);
+      const sole = new T.Mesh(roundedBoxGeo(0.24, 0.03, 0.13, 0.014, 2), mat(0xa8b2c0, { metalness: 0.9, roughness: 0.28 }));
+      sole.position.set(0.01, -0.052, 0.006);
+      head.add(sole);
+      const face = new T.Mesh(new T.PlaneGeometry(0.19, 0.1), mat(0xe6ecf5, { metalness: 0.95, roughness: 0.12 }));
+      face.position.set(0.01, 0.005, 0.105);
+      face.rotation.y = 0.16;
+      head.add(face);
+      const stripe = new T.Mesh(roundedBoxGeo(0.2, 0.012, 0.02, 0.006, 2), mat(0xf2f5fa, { roughness: 0.4 }));
+      stripe.position.set(0.01, 0.055, 0.02);
+      head.add(stripe);
+      g.add(head);
+      return g;
+    }
+
     const weaponMount = new T.Group();
     rightArm.group.add(weaponMount);
     const WEAPON_MOUNT = {
@@ -1625,8 +2559,9 @@ window.Scene3D = (function () {
       hammer: { pos: [0, 0.02, -0.04], rot: [-0.34, -0.01, -0.3], scale: 0.82 },
       glove: { pos: [0, 0.0, 0.02], rot: [-0.15, 0, 0], scale: 1 },
       pan: { pos: [0, 0.02, -0.04], rot: [-0.46, 0.02, -0.38], scale: 0.86 },
+      golf: { pos: [0, 0.0, -0.02], rot: [-0.42, -0.04, -0.36], scale: 0.8 },
     };
-    const WEAPON_BUILD = { bat: buildBat, hammer: buildHammer, glove: buildGlove, pan: buildPan };
+    const WEAPON_BUILD = { bat: buildBat, hammer: buildHammer, glove: buildGlove, pan: buildPan, golf: buildGolf };
 
     function applyWeapon(w) {
       Object.keys(weapons).forEach((k) => {
@@ -1638,7 +2573,7 @@ window.Scene3D = (function () {
       weaponMount.scale.setScalar(cfg.scale);
       rightArm.group.rotation.x = w === 'glove' ? 0.1 : 0;
       // two-hand weapons bring the left hand onto the grip
-      if (w === 'bat' || w === 'hammer') {
+      if (w === 'bat' || w === 'hammer' || w === 'golf') {
         leftArm.group.visible = true;
         leftArm.group.position.set(-0.19, -0.055, 0.03);
         leftArm.group.rotation.set(0.05, -0.32, 0.3);
@@ -1733,6 +2668,17 @@ window.Scene3D = (function () {
         ],
         trail: { from: 0.9, to: -1.0, y: -0.16, x: 0.12 },
       },
+      golf: {
+        dur: 300,
+        keys: [
+          { t: 0, pos: [0, 0, 0], rot: [0, 0, 0] },
+          { t: 0.2, pos: [-0.16, 0.18, 0.2], rot: [-0.62, 1.05, -0.4] },
+          { t: 0.48, pos: [0.09, -0.14, -0.36], rot: [0.26, -0.9, 0.48] },
+          { t: 0.62, pos: [0.16, -0.2, -0.12], rot: [0.4, -1.2, 0.6] },
+          { t: 1, pos: [0, 0, 0], rot: [0, 0, 0] },
+        ],
+        trail: { from: 1.35, to: -1.5, y: -0.2, x: 0.16 },
+      },
     };
 
     function poseAt(keys, p) {
@@ -1786,14 +2732,15 @@ window.Scene3D = (function () {
     /* ─────────────────────── target lifecycle ─────────────────────── */
     function disposeGroup(g) {
       g.traverse((n) => {
-        if (n.isMesh || n.isLine || n.isSprite) {
-          if (n.geometry && n.geometry.dispose) n.geometry.dispose();
+        if (n.isMesh || n.isLine || n.isLineSegments || n.isSprite) {
           const ms = Array.isArray(n.material) ? n.material : n.material ? [n.material] : [];
           ms.forEach((m) => {
-            if (m.map && m.map !== dotTex) m.map.dispose();
-            if (m.emissiveMap && m.emissiveMap !== dotTex) m.emissiveMap.dispose();
+            if (m.userData && m.userData.shared) return;
+            if (m.map && m.map !== dotTex && !(m.map.userData && m.map.userData.shared)) m.map.dispose();
+            if (m.emissiveMap && m.emissiveMap !== dotTex && !(m.emissiveMap.userData && m.emissiveMap.userData.shared)) m.emissiveMap.dispose();
             m.dispose();
           });
+          if (n.geometry && n.geometry.dispose) n.geometry.dispose();
         }
       });
     }
@@ -1870,40 +2817,54 @@ window.Scene3D = (function () {
 
     /* ─────────────────────── impacts ─────────────────────── */
     const UP = new T.Vector3(0, 1, 0);
+    const ZAXIS = new T.Vector3(0, 0, 1);
 
+    /* 유리: 굵고 선명한 거미줄 균열 데칼 */
     function addCrack(localPoint, power) {
       const t = S.target;
       if (!t || t.id !== 'glass' || !t.crackGroup) return;
       const cy = t.paneCenter.y;
-      const grp = new T.Group();
-      grp.position.set(localPoint.x, localPoint.y - cy, 0.004 + (t.cracks.length % 5) * 0.002);
-      const holeR = (power ? 0.048 : 0.026) * rand(0.85, 1.15);
-      const hole = new T.Mesh(
-        new T.CircleGeometry(holeR, 20),
-        new T.MeshBasicMaterial({ color: 0x6d7d8c, transparent: true, opacity: 0.32, depthWrite: false })
+      const mesh = new T.Mesh(planeGeo, pick(crackMats));
+      const size = (power ? 1.06 : 0.82) * rand(0.9, 1.1);
+      mesh.scale.set(size, size, 1);
+      const b = t.bounds;
+      mesh.position.set(
+        clamp(localPoint.x, b.xMin + size * 0.42, b.xMax - size * 0.42),
+        clamp(localPoint.y, b.yMin + size * 0.42, b.yMax - size * 0.42) - cy,
+        0.009 + (t.cracks.length % 6) * 0.0016
       );
-      grp.add(hole);
-      const segs = 10 + (power ? 5 : 0);
-      const pts = [];
-      for (let i = 0; i < segs; i++) {
-        const a = (i / segs) * Math.PI * 2 + rand(-0.14, 0.14);
-        const len = holeR + rand(0.06, 0.26) * (power ? 1.5 : 1);
-        pts.push(new T.Vector3(Math.cos(a) * holeR * 0.9, Math.sin(a) * holeR * 0.9, 0));
-        pts.push(new T.Vector3(Math.cos(a) * len, Math.sin(a) * len, 0));
-      }
-      const lgeo = new T.BufferGeometry().setFromPoints(pts);
-      grp.add(new T.LineSegments(lgeo, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })));
-      const halo = new T.Mesh(
-        new T.RingGeometry(holeR * 0.92, holeR * 1.18, 22),
-        new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.24, side: T.DoubleSide, depthWrite: false })
-      );
-      grp.add(halo);
-      t.crackGroup.add(grp);
-      t.cracks.push(grp);
-      if (t.cracks.length > 12) {
+      mesh.rotation.z = rand(0, Math.PI * 2);
+      t.crackGroup.add(mesh);
+      t.cracks.push(mesh);
+      if (t.cracks.length > 6) {
         const old = t.cracks.shift();
         t.crackGroup.remove(old);
-        disposeGroup(old);
+      }
+    }
+
+    /* 모니터: 액정 거미줄 균열 + 잉크 번짐 + 스캔라인 */
+    function addScreenCrack(local, power) {
+      const t = S.target;
+      if (!t || !t.crackGroup) return;
+      const sc = t.screenCenter;
+      const x = clamp(local.x, -0.44, 0.44);
+      const y = clamp(local.y - sc.y, -0.2, 0.2);
+      const z = 0.002 + (t.cracks.length % 6) * 0.0012;
+      const bleed = new T.Mesh(planeGeo, pick(lcdMats));
+      bleed.scale.setScalar(rand(0.3, 0.52) * (power ? 1.25 : 1));
+      bleed.position.set(x + rand(-0.02, 0.02), y + rand(-0.02, 0.02), z);
+      bleed.rotation.z = rand(0, Math.PI * 2);
+      t.crackGroup.add(bleed);
+      const mesh = new T.Mesh(planeGeo, pick(crackMats));
+      const size = (power ? 0.62 : 0.42) * rand(0.85, 1.2);
+      mesh.scale.set(size, size, 1);
+      mesh.position.set(x, y, z + 0.0012);
+      mesh.rotation.z = rand(0, Math.PI * 2);
+      t.crackGroup.add(mesh);
+      t.cracks.push(mesh, bleed);
+      if (t.cracks.length > 18) {
+        const old = t.cracks.splice(0, 2);
+        old.forEach((o) => t.crackGroup.remove(o));
       }
     }
 
@@ -1917,14 +2878,71 @@ window.Scene3D = (function () {
       );
       const n = normal.clone().normalize();
       m.position.copy(localPoint).addScaledVector(n, 0.006);
-      m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), n);
-      t.group.add(m);
+      m.quaternion.setFromUnitVectors(ZAXIS, n);
+      t.fig ? t.fig.add(m) : t.group.add(m);
       t.dents.push(m);
       if (t.dents.length > 14) {
         const old = t.dents.shift();
-        t.group.remove(old);
-        disposeGroup(old);
+        old.parent && old.parent.remove(old);
       }
+    }
+
+    /* 샌드백: 실제로 푹 패이는 가죽 덴트 */
+    function addBagDent(t, point, power) {
+      const bag = t.bagBody;
+      if (!bag) return;
+      bag.updateMatrixWorld();
+      const lp = bag.worldToLocal(point.clone());
+      t.bagDents = t.bagDents || [];
+      t.bagDents.push({ p: lp, r: 0.15 + (power ? 0.05 : 0), depth: 0.05 + (power ? 0.035 : 0), age: 0, life: 1.2 });
+      if (t.bagDents.length > 4) t.bagDents.shift();
+    }
+
+    function updateBagDents(t, dt) {
+      const bag = t.bagBody;
+      const base = t.bagBase;
+      if (!bag || !base || !t.bagDents || !t.bagDents.length) return;
+      const attr = bag.geometry.attributes.position;
+      const arr = attr.array;
+      let alive = 0;
+      t.bagDents.forEach((d) => {
+        d.age += dt;
+        if (d.age < d.life) alive += 1;
+      });
+      if (!alive) {
+        arr.set(base);
+        attr.needsUpdate = true;
+        bag.geometry.computeVertexNormals();
+        t.bagDents.length = 0;
+        return;
+      }
+      arr.set(base);
+      for (let i = 0; i < arr.length; i += 3) {
+        const bx = base[i];
+        const by = base[i + 1];
+        const bz = base[i + 2];
+        let dx = 0;
+        let dy = 0;
+        let dz = 0;
+        for (let k = 0; k < t.bagDents.length; k++) {
+          const d = t.bagDents[k];
+          if (d.age >= d.life) continue;
+          const fade = 1 - d.age / d.life;
+          const dist = Math.hypot(bx - d.p.x, by - d.p.y, bz - d.p.z);
+          if (dist > d.r) continue;
+          const k2 = 1 - dist / d.r;
+          const amt = d.depth * k2 * k2 * fade;
+          const len = Math.hypot(bx, bz) || 1;
+          dx -= (bx / len) * amt;
+          dz -= (bz / len) * amt;
+          dy -= (by - d.p.y) * amt * 0.25;
+        }
+        arr[i] = bx + dx;
+        arr[i + 1] = by + dy;
+        arr[i + 2] = bz + dz;
+      }
+      attr.needsUpdate = true;
+      bag.geometry.computeVertexNormals();
     }
 
     function setFace(t, mode) {
@@ -1932,13 +2950,71 @@ window.Scene3D = (function () {
       t.mouths.forEach((m, i) => (m.visible = i === mode));
     }
 
+    function hitGlass(t, point, local, normal, power) {
+      glassDust(point, normal, power ? 26 : 15, power);
+      sparks(point, power ? 14 : 8, 0xe8fbff, power);
+      ringWave(point, normal, 0xdff6ff, power ? 0.28 : 0.16, 1);
+      if (power) flash(point, 0xffffff, 0.42, 0.1);
+      addCrack(local, power);
+      t.wobble = Math.max(t.wobble, power ? 1.1 : 0.55);
+    }
+
+    function hitMonitor(t, point, local, normal, power) {
+      const now = performance.now();
+      // 전자 연기 + 전기 스파크
+      puff(point, power ? 9 : 5, 0xa8b2c0, power ? 0.16 : 0.1, 0.06, 0.5);
+      sparks(point, power ? 20 : 11, 0x9fd8ff, power);
+      sparks(point, power ? 10 : 5, 0xffe27a, power);
+      sparkArc(point, normal, 0xbfe4ff);
+      if (Math.random() < 0.7) sparkArc(point, normal, 0xfff0a0);
+      flash(point, 0xbfe4ff, power ? 0.42 : 0.24, 0.09);
+      ringWave(point, normal, 0xd6ecff, power ? 0.24 : 0.14, 1);
+      addScreenCrack(local, power);
+      if (!t.scan && t.crackGroup) {
+        t.scan = new T.Mesh(
+          planeGeo,
+          new T.MeshBasicMaterial({ map: scanTex, transparent: true, opacity: 0.2, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide })
+        );
+        t.scan.scale.set(1.075, 0.605, 1);
+        t.scan.position.set(0, 0, 0.0016);
+        t.crackGroup.add(t.scan);
+      }
+      if (power) fragments(point, [0x2b313c, 0xdfe7f2], 5);
+      t.glitchUntil = now + (power ? 620 : 400);
+      t.glitchSeed = Math.random() * 100;
+      t.wobble = Math.max(t.wobble, power ? 1.2 : 0.7);
+    }
+
+    function hitSandbag(t, point, local, normal, power) {
+      dust(point, normal, power ? 26 : 16, power);
+      addBagDent(t, point, power);
+      const dir = local.x >= 0 ? 1 : -1;
+      const p = t.pend;
+      p.v += dir * (power ? 3.8 : 2.2);
+      p.vb += (normal.z > 0.35 ? 1 : normal.z < -0.35 ? -1 : 1) * (power ? 1.7 : 0.9);
+      if (power) dust(point, normal, 14, true);
+    }
+
     function hit(o) {
       const t = S.target;
       if (!t) return;
       const power = !!o.power;
       const point = o.point.clone();
-      const normal = (o.normal || new T.Vector3(0, 0, 1)).clone().normalize();
+      const normal = (o.normal || ZAXIS).clone().normalize();
       const local = o.local ? o.local.clone() : point.clone();
+
+      if (t.id === 'glass') {
+        hitGlass(t, point, local, normal, power);
+        return;
+      }
+      if (t.id === 'monitor') {
+        hitMonitor(t, point, local, normal, power);
+        return;
+      }
+      if (t.id === 'sandbag') {
+        hitSandbag(t, point, local, normal, power);
+        return;
+      }
 
       const isGlass = t.material === 'glass';
       const sparkColor = isGlass ? 0xdff8ff : t.id === 'dummy' ? 0xffe0c0 : 0xffe7a8;
@@ -1947,10 +3023,7 @@ window.Scene3D = (function () {
       ringWave(point, normal, isGlass ? 0xd6f4ff : 0xfff0c0, power ? 0.3 : 0.17, 1);
       if (power) confetti(point, 5);
 
-      if (t.id === 'glass') {
-        addCrack(local, power);
-        t.wobble = Math.max(t.wobble, power ? 1 : 0.5);
-      } else if (t.id === 'dummy') {
+      if (t.id === 'dummy') {
         t.hits += 1;
         addDent(local, normal, power);
         const dir = local.x >= 0 ? 1 : -1;
@@ -1958,7 +3031,6 @@ window.Scene3D = (function () {
         t.spring.vz += (power ? 2.4 : 1.1) * (normal.z > 0 ? -1 : 1);
         setFace(t, t.hits > 6 ? 2 : t.hits > 2 ? 1 : 0);
         if (t.hits === 4 || t.hits === 9) {
-          // bandage plaster
           const b = new T.Mesh(roundedBoxGeo(0.09, 0.03, 0.012, 0.01, 2), mat(0xfff3d8, { roughness: 0.9 }));
           b.position.set(rand(-0.14, 0.14), rand(0.5, 1.0), 0.145);
           b.rotation.z = rand(-0.7, 0.7);
@@ -1966,9 +3038,6 @@ window.Scene3D = (function () {
         }
       } else if (t.id === 'plates') {
         t.wobble = Math.max(t.wobble, power ? 1.6 : 0.9);
-        addDent(local, normal, power);
-      } else if (t.id === 'sandbag') {
-        t.pend.v += (local.x >= 0 ? 1 : -1) * (power ? 3.4 : 1.8);
         addDent(local, normal, power);
       } else {
         addDent(local, normal, power);
@@ -1993,12 +3062,41 @@ window.Scene3D = (function () {
       if (id === 'glass') {
         t.pane.visible = false;
         t.crackGroup.visible = false;
-        shards(new T.Vector3(0, t.paneCenter.y, 0.05), t.palette, 54, true);
-        puff(new T.Vector3(0, t.paneCenter.y, 0.1), 16, 0xe8fbff, 0.3, 0.5, 0.8);
-        sparks(new T.Vector3(0, t.paneCenter.y, 0.1), 30, 0xe6fbff, true);
-        ringWave(point, new T.Vector3(0, 0, 1), 0xdff6ff, 0.95, 2);
-        confetti(point, 16, [0xdff6ff, 0xffffff, 0xbfe9f8]);
-        t.wobble = 1.6;
+        const c = new T.Vector3(0, t.paneCenter.y, 0.07);
+        flash(c, 0xffffff, 1.15, 0.2);
+        glassBurst(c, t.palette, 110);
+        glassDust(c, ZAXIS, 28, true);
+        fragments(c, [0xbfc9d6, 0x8b95a3], 10);
+        puff(c, 14, 0xe8fbff, 0.3, 0.55, 0.8);
+        sparks(c, 26, 0xe6fbff, true);
+        ringWave(point, ZAXIS, 0xdff6ff, 0.72, 2);
+        confetti(point, 14, [0xdff6ff, 0xffffff, 0xbfe9f8]);
+        t.wobble = 1.7;
+        t.broken = true;
+      } else if (id === 'monitor') {
+        t.screen.visible = false;
+        if (t.crackGroup) t.crackGroup.visible = false;
+        const c = new T.Vector3(0, t.screenCenter.y, 0.06);
+        flash(c, 0xcfe6ff, 1.0, 0.22);
+        glassBurst(new T.Vector3(0, t.screenCenter.y, 0.05), [0xcfeeff, 0xffffff, 0x8fd0f0, 0x2b313c], 70);
+        fragments(c, [0x2b313c, 0xdfe7f2, 0x8fa4bd], 28);
+        puff(c, 18, 0x9aa6b4, 0.36, 0.5, 1.0);
+        sparks(c, 40, 0xbfe4ff, true);
+        sparks(c, 22, 0xffe27a, true);
+        for (let i = 0; i < 4; i++) sparkArc(c, ZAXIS, i % 2 ? 0xbfe4ff : 0xffe8a0);
+        ringWave(c, ZAXIS, 0xd6ecff, 0.68, 2);
+        confetti(c, 12);
+        t.tilt = { t0: performance.now() };
+        t.wobble = 1.5;
+        t.broken = true;
+      } else if (id === 'sandbag') {
+        const c = new T.Vector3(0, 1.05, 0.12);
+        flash(c, 0xfff0d8, 0.7, 0.18);
+        dust(c, ZAXIS, 46, true);
+        puff(c, 18, 0xd9c9ad, 0.34, 0.45, 1.1);
+        fragments(c, t.palette, 20);
+        ringWave(c, ZAXIS, 0xffe6bd, 0.6, 2);
+        t.swing.visible = false;
         t.broken = true;
       } else if (id === 'dummy') {
         knockout(o && o.dir);
@@ -2010,7 +3108,7 @@ window.Scene3D = (function () {
         shards(c, t.palette, 12, false);
         puff(c, 16, 0xf6e7cf, 0.3, 0.42, 0.8);
         sparks(c, 24, 0xffd9a0, true);
-        ringWave(c, new T.Vector3(0, 0, 1), 0xfff0d0, 0.85, 2);
+        ringWave(c, ZAXIS, 0xfff0d0, 0.6, 2);
         confetti(c, 18);
         t.wobble = 1.4;
         t.broken = true;
@@ -2023,13 +3121,21 @@ window.Scene3D = (function () {
       const t = S.target;
       const c = t ? new T.Vector3(0, (t.bounds.yMin + t.bounds.yMax) / 2, 0.2) : new T.Vector3(0, 1, 0);
       const pal = t ? t.palette : [0xfff0d0, 0xffd9a0];
-      shards(c, pal, 30, true);
+      flash(c, 0xfff6e0, 1.3, 0.24);
+      if (t && t.id === 'glass') glassBurst(c, pal, 160);
+      else shards(c, pal, 30, true);
       fragments(c, pal, 26);
       confetti(c, 46);
       puff(c, 20, 0xfff0d0, 0.36, 0.5, 1.0);
       sparks(c, 40, 0xffc46b, true);
-      ringWave(c, new T.Vector3(0, 0, 1), 0xffd08a, 1.4, 3);
-      if (t) t.broken = true;
+      ringWave(c, ZAXIS, 0xffd08a, 0.95, 3);
+      if (t) {
+        t.broken = true;
+        if (t.id === 'glass') {
+          t.pane.visible = false;
+          t.crackGroup.visible = false;
+        }
+      }
     }
 
     /* ─────────────────────── mood ─────────────────────── */
@@ -2140,13 +3246,39 @@ window.Scene3D = (function () {
           t.coil.scale.x = 1 + m * 0.05;
           t.coil.scale.z = 1 - m * 0.04;
         }
-        // sandbag pendulum
-        if (t.pend) {
+        // sandbag pendulum — 묵직한 진자 운동
+        if (t.pend && t.swing) {
           const p = t.pend;
-          p.v += -9.4 * Math.sin(p.a) * dt - 1.5 * p.v * dt;
+          p.v += -8.6 * Math.sin(p.a) * dt - 1.05 * p.v * dt;
           p.a += p.v * dt;
-          t.swing.rotation.z = p.a * 0.42;
-          t.swing.rotation.x = Math.sin(p.a * 0.7) * 0.05;
+          p.vb += -8.6 * Math.sin(p.b) * dt - 1.35 * p.vb * dt;
+          p.b += p.vb * dt;
+          t.swing.rotation.z = p.a * 0.5;
+          t.swing.rotation.x = p.b * 0.26 + Math.sin(now / 1700) * 0.008;
+        }
+        if (t.bagBody) updateBagDents(t, dt);
+        // monitor: 화면 깜빡임 글리치 + 뒤로 꺾임
+        if (t.id === 'monitor' && t.screenMat) {
+          if (t.glitchUntil && now < t.glitchUntil) {
+            const f = Math.random();
+            t.screenMat.emissiveIntensity = f < 0.22 ? 0.06 : 0.35 + f * 0.85;
+            t.screenTex.offset.set(rand(-0.015, 0.015), rand(-0.02, 0.02));
+            t.screenTex.rotation = rand(-0.01, 0.01);
+            if (t.scan) t.scan.material.opacity = 0.2 + Math.random() * 0.55;
+            if (t.scan) t.scan.material.map.offset.y = Math.random();
+          } else if (t.glitchUntil) {
+            t.glitchUntil = 0;
+            t.screenMat.emissiveIntensity = 0.55;
+            t.screenTex.offset.set(0, 0);
+            t.screenTex.rotation = 0;
+            if (t.scan) t.scan.material.opacity = 0;
+          }
+        }
+        if (t.tilt) {
+          const kp = clamp((now - t.tilt.t0) / 420, 0, 1);
+          const e = easeOut(kp);
+          t.group.rotation.x = -0.52 * e + Math.sin(kp * Math.PI * 3) * 0.05 * (1 - kp);
+          t.group.position.z = -0.06 * e;
         }
         // plates wobble
         if (t.plates) {
@@ -2174,7 +3306,7 @@ window.Scene3D = (function () {
         }
         // glass shimmer
         if (t.id === 'glass') {
-          t.pane.material.opacity = 0.28 + Math.sin(now / 1600) * 0.03;
+          t.pane.material.opacity = 0.22 + Math.sin(now / 1600) * 0.03;
         }
       }
 

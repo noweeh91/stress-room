@@ -69,6 +69,20 @@
     <path d="M6.2 8.9c1-.9 2.3-1.5 3.6-1.7" stroke="currentColor" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round" />
   </symbol>
 
+  <symbol id="i-golf" viewBox="0 0 24 24">
+    <g transform="rotate(22 12 12)">
+      <path d="M12.6 2.6 11.3 16.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      <path d="M12.2 2.7h1.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".55" />
+      <path d="M7.2 18.6c0-2 1.7-3.6 3.8-3.6 1.9 0 3.5 1.3 3.8 3.1.1.7-.4 1.2-1.1 1.2H8.3c-.7 0-1.1-.3-1.1-.7z" fill="url(#ib)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M15.2 15.6l2.4 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".5" />
+      <path d="M8.4 17.4h5.8" stroke="currentColor" stroke-width="1" opacity=".45" />
+    </g>
+  </symbol>
+
+  <symbol id="i-menu" viewBox="0 0 24 24">
+    <path d="M4.6 7.4h14.8M4.6 12h14.8M4.6 16.6h14.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+  </symbol>
+
   <symbol id="i-glass" viewBox="0 0 24 24">
     <rect x="4" y="3.2" width="16" height="17.6" rx="2.2" fill="url(#ib)" stroke="currentColor" stroke-width="1.5" />
     <path d="m12 9.6-2.4 2.2 2.9 1.6-1.5 2.6M12 9.6l2.5 2-1.1 2.4M12 9.6V6.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
@@ -203,14 +217,11 @@
     <span id="liveText">혼자 부수는 중</span>
   </div>
   <div class="top-actions">
-    <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 켜기" aria-pressed="true">
-      <svg class="ic" aria-hidden="true"><use href="#i-sound" /></svg>
-    </button>
-    <button class="icon-btn" id="vibeBtn" type="button" aria-label="진동 켜기" aria-pressed="true">
-      <svg class="ic" aria-hidden="true"><use href="#i-vibe" /></svg>
-    </button>
     <button class="name-chip" id="nameBtn" type="button">
       <span id="nameText">손님</span>
+    </button>
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="설정과 도구 열기">
+      <svg class="ic" aria-hidden="true"><use href="#i-menu" /></svg>
     </button>
   </div>
 </header>
@@ -267,77 +278,87 @@
       <span>웨이브</span>
     </button>
     <div class="t-scroll" id="targetChips">
-      <button class="t-chip" data-target="glass" type="button" aria-pressed="false">
-        <svg class="ic" aria-hidden="true"><use href="#i-glass" /></svg><span>유리깨기</span>
+      <button class="t-chip icon-chip" data-target="glass" type="button" aria-label="강화유리" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-glass" /></svg>
       </button>
-      <button class="t-chip" data-target="dummy" type="button" aria-pressed="false">
-        <svg class="ic" aria-hidden="true"><use href="#i-dummy" /></svg><span>사람모형</span>
+      <button class="t-chip icon-chip" data-target="dummy" type="button" aria-label="사람모형" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-dummy" /></svg>
       </button>
-      <button class="t-chip" data-target="monitor" type="button" aria-pressed="false">
-        <svg class="ic" aria-hidden="true"><use href="#i-monitor" /></svg><span>모니터</span>
+      <button class="t-chip icon-chip" data-target="monitor" type="button" aria-label="모니터" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-monitor" /></svg>
       </button>
-      <button class="t-chip" data-target="plates" type="button" aria-pressed="false">
-        <svg class="ic" aria-hidden="true"><use href="#i-plates" /></svg><span>접시탑</span>
+      <button class="t-chip icon-chip" data-target="sandbag" type="button" aria-label="샌드백" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-sandbag" /></svg>
       </button>
-      <button class="t-chip" data-target="printer" type="button" aria-pressed="false">
-        <svg class="ic" aria-hidden="true"><use href="#i-printer" /></svg><span>복합기</span>
+      <button class="t-chip icon-chip" data-target="plates" type="button" aria-label="접시탑" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-plates" /></svg>
       </button>
-      <button class="t-chip" data-target="phone" type="button" aria-pressed="false">
-        <svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg><span>폰</span>
+      <button class="t-chip icon-chip" data-target="printer" type="button" aria-label="복합기" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-printer" /></svg>
       </button>
-      <button class="t-chip" data-target="pdfbox" type="button" aria-pressed="false">
-        <svg class="ic" aria-hidden="true"><use href="#i-box" /></svg><span>서류박스</span>
-      </button>
-      <button class="t-chip" data-target="sandbag" type="button" aria-pressed="false">
-        <svg class="ic" aria-hidden="true"><use href="#i-sandbag" /></svg><span>샌드백</span>
+      <button class="t-chip icon-chip" data-target="phone" type="button" aria-label="스마트폰" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>
       </button>
     </div>
   </div>
 
   <div class="weapons" id="weapons" role="group" aria-label="무기 선택">
-    <button class="weapon" data-weapon="bat" type="button" aria-pressed="true">
+    <button class="weapon" data-weapon="bat" type="button" aria-label="야구방망이" aria-pressed="true">
       <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-bat" /></svg></span>
-      <span class="w-name">야구방망이</span>
-      <span class="w-sub">양손 그립</span>
     </button>
-    <button class="weapon" data-weapon="hammer" type="button" aria-pressed="false">
+    <button class="weapon" data-weapon="hammer" type="button" aria-label="오함마" aria-pressed="false">
       <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-hammer" /></svg></span>
-      <span class="w-name">오함마</span>
-      <span class="w-sub">무게 중심</span>
     </button>
-    <button class="weapon" data-weapon="glove" type="button" aria-pressed="false">
+    <button class="weapon" data-weapon="glove" type="button" aria-label="복싱 글러브" aria-pressed="false">
       <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-glove" /></svg></span>
-      <span class="w-name">글러브</span>
-      <span class="w-sub">빠른 연타</span>
     </button>
-    <button class="weapon" data-weapon="pan" type="button" aria-pressed="false">
+    <button class="weapon" data-weapon="pan" type="button" aria-label="프라이팬" aria-pressed="false">
       <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-pan" /></svg></span>
-      <span class="w-name">프라이팬</span>
-      <span class="w-sub">한손 스냅</span>
     </button>
-  </div>
-
-  <div class="under-row">
-    <button class="chip-btn rage" id="tagBtn" type="button">
-      <svg class="ic" aria-hidden="true"><use href="#i-note" /></svg><span>화나는 것 붙이기</span>
-    </button>
-    <button class="chip-btn" id="statsBtn" type="button">
-      <svg class="ic" aria-hidden="true"><use href="#i-chart" /></svg><span>기록</span>
-    </button>
-    <button class="chip-btn square" id="partyBtn" type="button" aria-label="같이 부수기 방 만들고 링크 복사">
-      <svg class="ic" aria-hidden="true"><use href="#i-users" /></svg>
-    </button>
-    <button class="chip-btn square" id="shareBtn2" type="button" aria-label="결과 카드 만들기">
-      <svg class="ic" aria-hidden="true"><use href="#i-share" /></svg>
-    </button>
-    <button class="chip-btn square" id="nameTagBtn" type="button" aria-label="사람 모형 이름 붙이기">
-      <svg class="ic" aria-hidden="true"><use href="#i-tag" /></svg>
-    </button>
-    <button class="chip-btn square" id="gloveBtn" type="button" aria-label="장갑 착용 전환" aria-pressed="false">
-      <svg class="ic" aria-hidden="true"><use href="#i-hand" /></svg>
+    <button class="weapon" data-weapon="golf" type="button" aria-label="골프채" aria-pressed="false">
+      <span class="w-art" aria-hidden="true"><svg class="ic"><use href="#i-golf" /></svg></span>
     </button>
   </div>
 </footer>
+
+<!-- 설정 · 도구 (하단 버튼을 여기로 모음) -->
+<div class="sheet" id="menuSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="menuSheet"></div>
+  <div class="sheet-card menu-card">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2>설정 · 도구</h2>
+    <p class="sheet-sub">부수는 데 필요한 것만 모았어요.</p>
+    <div class="menu-grid">
+      <button class="menu-item rage" id="tagBtn" type="button">
+        <svg class="ic" aria-hidden="true"><use href="#i-note" /></svg><span>화나는 것</span>
+      </button>
+      <button class="menu-item" id="nameTagBtn" type="button">
+        <svg class="ic" aria-hidden="true"><use href="#i-tag" /></svg><span>이름표</span>
+      </button>
+      <button class="menu-item" id="partyBtn" type="button" aria-label="같이 부수기 방 만들고 링크 복사">
+        <svg class="ic" aria-hidden="true"><use href="#i-users" /></svg><span>같이 부수기</span>
+      </button>
+      <button class="menu-item" id="shareBtn2" type="button" aria-label="결과 카드 만들기">
+        <svg class="ic" aria-hidden="true"><use href="#i-share" /></svg><span>결과 카드</span>
+      </button>
+      <button class="menu-item" id="statsBtn" type="button">
+        <svg class="ic" aria-hidden="true"><use href="#i-chart" /></svg><span>이번 판 기록</span>
+      </button>
+      <button class="menu-item" id="gloveBtn" type="button" aria-label="장갑 착용 전환" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-hand" /></svg><span>장갑</span>
+      </button>
+    </div>
+    <div class="menu-toggles">
+      <button class="menu-toggle" id="soundBtn" type="button" aria-label="소리 켜기" aria-pressed="true">
+        <svg class="ic" aria-hidden="true"><use href="#i-sound" /></svg><span>소리</span>
+      </button>
+      <button class="menu-toggle" id="vibeBtn" type="button" aria-label="진동 켜기" aria-pressed="true">
+        <svg class="ic" aria-hidden="true"><use href="#i-vibe" /></svg><span>진동</span>
+      </button>
+    </div>
+    <button class="sheet-cancel" data-close="menuSheet" type="button">닫기</button>
+  </div>
+</div>
 
 <!-- 결과 공유 넛지 -->
 <div class="share-nudge" id="shareNudge" aria-live="polite">
