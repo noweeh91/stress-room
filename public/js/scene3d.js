@@ -210,7 +210,29 @@ window.Scene3D = (function () {
   /* ───────────────────────────── factory ───────────────────────────── */
 
   function create(canvas) {
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); }, false);
+    canvas.addEventListener(
+      'webglcontextlost',
+      (e) => {
+        e.preventDefault();
+        document.body.classList.add('gl-lost');
+        setTimeout(() => {
+          try {
+            if (renderer && renderer.forceContextRestore) renderer.forceContextRestore();
+          } catch (err) {}
+        }, 1200);
+      },
+      false
+    );
+    canvas.addEventListener(
+      'webglcontextrestored',
+      () => {
+        document.body.classList.remove('gl-lost');
+        try {
+          renderer.setSize(window.innerWidth, window.innerHeight, false);
+        } catch (err) {}
+      },
+      false
+    );
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.shadowMap.enabled = true;
@@ -877,15 +899,13 @@ window.Scene3D = (function () {
       footR.position.x = W / 2 - 0.05;
       g.add(footR);
 
-      const paneMat = new T.MeshPhysicalMaterial({
+      const paneMat = new T.MeshStandardMaterial({
         color: 0xd8f1fb,
         transparent: true,
         opacity: 0.4,
-        roughness: 0.05,
-        metalness: 0,
-        clearcoat: 1,
-        clearcoatRoughness: 0.04,
-        envMapIntensity: 1.9,
+        roughness: 0.06,
+        metalness: 0.1,
+        envMapIntensity: 2.2,
         side: T.DoubleSide,
         depthWrite: false,
       });
@@ -1203,8 +1223,19 @@ window.Scene3D = (function () {
 
     const planeGeo = new T.PlaneGeometry(1, 1);
     const boxGeo = new T.BoxGeometry(1, 1, 1);
+    const matCache = new Map();
+    function cached(key, make) {
+      let m = matCache.get(key);
+      if (!m) {
+        m = make();
+        m.userData.shared = true;
+        matCache.set(key, m);
+      }
+      return m;
+    }
 
     function addFx(o) {
+      if (fx.length > 260) return;
       fx.push(o);
       fxGroup.add(o.obj);
     }
@@ -1251,7 +1282,8 @@ window.Scene3D = (function () {
     function confetti(pos, n, colors) {
       const cols = colors || [0xffd23f, 0xff8fa8, 0x8fd8cf, 0xa9c4ff, 0xffc98a];
       for (let i = 0; i < n; i++) {
-        const m = new T.MeshBasicMaterial({ color: pick(cols), side: T.DoubleSide, transparent: true });
+        const col = pick(cols);
+        const m = cached('conf' + col, () => new T.MeshBasicMaterial({ color: col, side: T.DoubleSide, transparent: true }));
         const mesh = new T.Mesh(planeGeo, m);
         mesh.scale.set(rand(0.035, 0.07), rand(0.05, 0.1), 1);
         mesh.position.copy(pos);
@@ -1272,16 +1304,18 @@ window.Scene3D = (function () {
 
     function shards(pos, colors, n, power) {
       for (let i = 0; i < n; i++) {
-        const m = new T.MeshPhysicalMaterial({
-          color: pick(colors),
-          transparent: true,
-          opacity: 0.62,
-          roughness: 0.06,
-          metalness: 0.02,
-          clearcoat: 1,
-          side: T.DoubleSide,
-          depthWrite: false,
-        });
+        const col = pick(colors);
+        const m = cached('shard' + col, () =>
+          new T.MeshStandardMaterial({
+            color: col,
+            transparent: true,
+            opacity: 0.6,
+            roughness: 0.12,
+            metalness: 0.15,
+            side: T.DoubleSide,
+            depthWrite: false,
+          })
+        );
         const mesh = new T.Mesh(shardGeo, m);
         const s = rand(0.4, 1.15) * (power ? 1.25 : 1);
         mesh.scale.setScalar(s);
@@ -1304,7 +1338,8 @@ window.Scene3D = (function () {
 
     function fragments(pos, colorsTint, n) {
       for (let i = 0; i < n; i++) {
-        const m = mat(pick(colorsTint), { roughness: 0.8 });
+        const col = pick(colorsTint);
+        const m = cached('frag' + col, () => mat(col, { roughness: 0.8 }));
         const mesh = new T.Mesh(boxGeo, m);
         mesh.scale.set(rand(0.03, 0.1), rand(0.03, 0.09), rand(0.02, 0.06));
         mesh.position.copy(pos);
@@ -1345,6 +1380,7 @@ window.Scene3D = (function () {
           if (f.obj.material) {
             const mm = Array.isArray(f.obj.material) ? f.obj.material : [f.obj.material];
             mm.forEach((m) => {
+              if (m.userData && m.userData.shared) return;
               if (m.map && m.map !== dotTex) m.map.dispose();
               m.dispose();
             });
@@ -1384,8 +1420,7 @@ window.Scene3D = (function () {
           f.obj.material.opacity = Math.max(0, 1 - k * 1.4);
           f.obj.scale.multiplyScalar(1 - dt * 0.8);
         } else if (f.type === 'shard' || f.type === 'flap' || f.type === 'frag') {
-          f.obj.material.opacity = k < 0.72 ? 1 : Math.max(0, 1 - (k - 0.72) / 0.28);
-          if (f.obj.material.transparent === false) f.obj.material.transparent = true;
+          if (k > 0.78) f.obj.scale.multiplyScalar(Math.max(0, 1 - dt * 3.2));
         }
       }
     }
@@ -2289,6 +2324,7 @@ window.Scene3D = (function () {
       },
       capture() {
         try {
+          if (renderer.getContext().isContextLost()) return '';
           renderer.render(scene, camera);
           return canvas.toDataURL('image/jpeg', 0.92);
         } catch (e) {

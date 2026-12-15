@@ -202,6 +202,8 @@
     relieved: 0,
   };
 
+  let lastGoodShot = '';
+  let lastShotAt = 0;
   let floaters = [];
   let ghosts = [];
   let lastHitAt = 0;
@@ -230,8 +232,22 @@
       appearAt: performance.now(),
     };
     state.nextCrit = performance.now() + rand(800, 1500);
+    snapshotHero(false);
     state.crit = null;
     updateObjBar();
+  }
+
+  function snapshotHero(force) {
+    if (!stage) return;
+    const now = performance.now();
+    if (!force && now - lastShotAt < 4500) return;
+    lastShotAt = now;
+    setTimeout(() => {
+      try {
+        const s = stage.capture();
+        if (s && s.length > 3000) lastGoodShot = s;
+      } catch (e) {}
+    }, 350);
   }
 
   function spawnCurrent(instant) {
@@ -1014,10 +1030,25 @@
     g.save();
     rr(g, hx, hy, hw, hh, 46);
     g.clip();
-    g.fillStyle = '#e7f3ff';
+    const heroBg = g.createLinearGradient(hx, hy, hx, hy + hh);
+    heroBg.addColorStop(0, '#bfe4ff');
+    heroBg.addColorStop(0.6, '#e9e2fb');
+    heroBg.addColorStop(1, '#ffe6d0');
+    g.fillStyle = heroBg;
     g.fillRect(hx, hy, hw, hh);
+    g.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 5; i++) {
+      g.beginPath();
+      g.arc(hx + 120 + i * 220, hy + 120 + (i % 2) * 90, 46 + (i % 3) * 18, 0, Math.PI * 2);
+      g.fill();
+    }
     try {
-      const shot = stage ? stage.capture() : '';
+      let shot = stage ? stage.capture() : '';
+      if (!shot) shot = lastGoodShot;
+      for (let attempt = 0; !shot && stage && attempt < 3; attempt++) {
+        await new Promise((r) => setTimeout(r, 600));
+        shot = stage.capture();
+      }
       if (shot) {
         const img = await loadImage(shot);
         const scale = Math.max(hw / img.width, hh / img.height);
@@ -1097,7 +1128,8 @@
   }
 
   async function openShareSheet() {
-    openSheet('shareSheet');
+    // 카드(3D 캡처)를 먼저 만들고 시트를 연다 — 시트의 블러가 캔버스 합성에 끼어들지 않도록
+    toast('결과 카드 만드는 중…');
     if (el.shareImg) el.shareImg.removeAttribute('src');
     try {
       const c = await buildShareCard();
@@ -1107,6 +1139,7 @@
     } catch (e) {
       toast('카드를 만들지 못했어요');
     }
+    openSheet('shareSheet');
   }
 
   function saveShareCard() {
@@ -1434,6 +1467,7 @@
     setStress(START_STRESS[state.startLevel], true);
     addScore(0);
     spawnCurrent(true);
+    snapshotHero(true);
     updateNameUI();
     Net.connect({ room: roomCode, name });
     setTimeout(() => {

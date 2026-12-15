@@ -2059,3 +2059,22 @@ body:not(.playing) .combo-layer,
 body:not(.playing) .ticker,
 body:not(.playing) .finisher,
 body:not(.playing) .share-nudge { opacity: 0; visibility: hidden; }
+
+/* WebGL 컨텍스트가 잠깐 끊겼을 때 */
+.gl-notice {
+  position: fixed;
+  z-index: 12;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  display: none;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: rgba(255, 253, 245, 0.96);
+  color: #7c6450;
+  font-family: var(--font-round);
+  font-size: 13px;
+  box-shadow: 0 6px 18px rgba(120, 84, 52, 0.18);
+}
+body.gl-lost .gl-notice { display: block; }

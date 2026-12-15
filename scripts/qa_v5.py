@@ -4,7 +4,7 @@ FONT = open('/workspace/prototypes/stress-room/public/fonts/NotoSansCJKkr-Regula
 OUT='/workspace/downloads/stress-room-qa'
 os.makedirs(OUT, exist_ok=True)
 errs=[]
-tag='v14'
+tag='v24'
 
 def shot(page, path, tries=4):
     for i in range(tries):
